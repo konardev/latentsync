@@ -1,0 +1,1007 @@
+{
+  "phase1_lafan1": {
+    "rate_distortion_ge30": [
+      {
+        "name": "Raw-Matrices ZOH (816B @30Hz)",
+        "family": "Raw",
+        "payload_bytes": 816,
+        "wire_bytes": 816,
+        "hz": 30.0,
+        "payload_kbps": 195.84,
+        "wire_kbps": 195.84,
+        "mpjpe_cm": 5.318,
+        "p95_cm": 31.45,
+        "p99_cm": 67.875,
+        "root_cm": 4.806,
+        "pose_cm": 2.373,
+        "vel_mps": 0.669,
+        "jerk_ratio": 9.764,
+        "foot_skate_cmps": 20.388,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Quat/Oct Linear-DR (69B @30Hz)",
+        "family": "Classical",
+        "payload_bytes": 69.0,
+        "wire_bytes": 69.0,
+        "hz": 30.0,
+        "payload_kbps": 16.56,
+        "wire_kbps": 16.56,
+        "mpjpe_cm": 3.611,
+        "p95_cm": 15.805,
+        "p99_cm": 32.002,
+        "root_cm": 1.411,
+        "pose_cm": 3.113,
+        "vel_mps": 0.437,
+        "jerk_ratio": 3.995,
+        "foot_skate_cmps": 54.525,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Compact Curv-DR (36B @30Hz)",
+        "family": "Classical-Strong",
+        "payload_bytes": 36.0,
+        "wire_bytes": 38.0,
+        "hz": 30.0,
+        "payload_kbps": 8.64,
+        "wire_kbps": 9.12,
+        "mpjpe_cm": 3.945,
+        "p95_cm": 17.356,
+        "p99_cm": 38.106,
+        "root_cm": 1.572,
+        "pose_cm": 3.3,
+        "vel_mps": 0.471,
+        "jerk_ratio": 4.237,
+        "foot_skate_cmps": 56.14,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Compact Curv-DR (36B @10Hz)",
+        "family": "Classical-Strong",
+        "payload_bytes": 36.0,
+        "wire_bytes": 38.0,
+        "hz": 10.0,
+        "payload_kbps": 2.88,
+        "wire_kbps": 3.04,
+        "mpjpe_cm": 6.117,
+        "p95_cm": 20.344,
+        "p99_cm": 38.407,
+        "root_cm": 2.189,
+        "pose_cm": 5.301,
+        "vel_mps": 0.794,
+        "jerk_ratio": 7.843,
+        "foot_skate_cmps": 97.515,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Broadcast GOP-15 Delta-Entropy (23.8B)",
+        "family": "Delta-Entropy",
+        "payload_bytes": 21.77,
+        "wire_bytes": 23.77,
+        "hz": 30.0,
+        "payload_kbps": 5.225,
+        "wire_kbps": 5.705,
+        "mpjpe_cm": 17.437,
+        "p95_cm": 69.773,
+        "p99_cm": 153.083,
+        "root_cm": 12.018,
+        "pose_cm": 9.828,
+        "vel_mps": 0.968,
+        "jerk_ratio": 5.631,
+        "foot_skate_cmps": 99.732,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Unicast 66ms-ACK Delta-Entropy (32.4B)",
+        "family": "Delta-Entropy",
+        "payload_bytes": 30.44,
+        "wire_bytes": 32.44,
+        "hz": 30.0,
+        "payload_kbps": 7.306,
+        "wire_kbps": 7.786,
+        "mpjpe_cm": 3.945,
+        "p95_cm": 17.356,
+        "p99_cm": 38.106,
+        "root_cm": 1.572,
+        "pose_cm": 3.3,
+        "vel_mps": 0.471,
+        "jerk_ratio": 4.237,
+        "foot_skate_cmps": 56.14,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Stateless FSQ-AE (12B @30Hz)",
+        "family": "Ablation",
+        "payload_bytes": 12.0,
+        "wire_bytes": 14.0,
+        "hz": 30.0,
+        "payload_kbps": 2.88,
+        "wire_kbps": 3.36,
+        "mpjpe_cm": 7.051,
+        "p95_cm": 17.466,
+        "p99_cm": 31.799,
+        "root_cm": 1.556,
+        "pose_cm": 6.523,
+        "vel_mps": 0.735,
+        "jerk_ratio": 8.02,
+        "foot_skate_cmps": 96.227,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "Stateless FSQ-AE (12B @10Hz)",
+        "family": "Ablation",
+        "payload_bytes": 12.0,
+        "wire_bytes": 14.0,
+        "hz": 10.0,
+        "payload_kbps": 0.96,
+        "wire_kbps": 1.12,
+        "mpjpe_cm": 8.911,
+        "p95_cm": 20.011,
+        "p99_cm": 33.522,
+        "root_cm": 2.357,
+        "pose_cm": 8.117,
+        "vel_mps": 0.915,
+        "jerk_ratio": 10.575,
+        "foot_skate_cmps": 120.484,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv3-Small  H64  LOD0 (21B @10Hz)",
+        "family": "Capacity",
+        "payload_bytes": 21.0,
+        "wire_bytes": 23.0,
+        "hz": 10.0,
+        "payload_kbps": 1.68,
+        "wire_kbps": 1.84,
+        "mpjpe_cm": 5.5,
+        "p95_cm": 14.266,
+        "p99_cm": 24.526,
+        "root_cm": 1.705,
+        "pose_cm": 5.044,
+        "vel_mps": 0.596,
+        "jerk_ratio": 5.702,
+        "foot_skate_cmps": 44.119,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD0 (21B @30Hz)",
+        "family": "SLDC",
+        "payload_bytes": 21.0,
+        "wire_bytes": 23.0,
+        "hz": 30.0,
+        "payload_kbps": 5.04,
+        "wire_kbps": 5.52,
+        "mpjpe_cm": 3.849,
+        "p95_cm": 10.758,
+        "p99_cm": 23.06,
+        "root_cm": 1.07,
+        "pose_cm": 3.563,
+        "vel_mps": 0.407,
+        "jerk_ratio": 4.028,
+        "foot_skate_cmps": 13.894,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD0 (21B @15Hz)",
+        "family": "SLDC",
+        "payload_bytes": 21.0,
+        "wire_bytes": 23.0,
+        "hz": 15.0,
+        "payload_kbps": 2.52,
+        "wire_kbps": 2.76,
+        "mpjpe_cm": 4.408,
+        "p95_cm": 12.066,
+        "p99_cm": 23.262,
+        "root_cm": 1.3,
+        "pose_cm": 4.051,
+        "vel_mps": 0.479,
+        "jerk_ratio": 5.043,
+        "foot_skate_cmps": 15.462,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD0 (21B @10Hz)",
+        "family": "SLDC",
+        "payload_bytes": 21.0,
+        "wire_bytes": 23.0,
+        "hz": 10.0,
+        "payload_kbps": 1.68,
+        "wire_kbps": 1.84,
+        "mpjpe_cm": 4.956,
+        "p95_cm": 12.741,
+        "p99_cm": 23.273,
+        "root_cm": 1.53,
+        "pose_cm": 4.576,
+        "vel_mps": 0.543,
+        "jerk_ratio": 5.143,
+        "foot_skate_cmps": 18.337,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD1 (13B @10Hz)",
+        "family": "SLDC",
+        "payload_bytes": 13.0,
+        "wire_bytes": 15.0,
+        "hz": 10.0,
+        "payload_kbps": 1.04,
+        "wire_kbps": 1.2,
+        "mpjpe_cm": 6.551,
+        "p95_cm": 14.063,
+        "p99_cm": 23.522,
+        "root_cm": 1.706,
+        "pose_cm": 6.129,
+        "vel_mps": 0.575,
+        "jerk_ratio": 4.953,
+        "foot_skate_cmps": 22.111,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD2 (8B  @10Hz)",
+        "family": "SLDC",
+        "payload_bytes": 8.0,
+        "wire_bytes": 10.0,
+        "hz": 10.0,
+        "payload_kbps": 0.64,
+        "wire_kbps": 0.8,
+        "mpjpe_cm": 10.018,
+        "p95_cm": 19.423,
+        "p99_cm": 29.488,
+        "root_cm": 2.513,
+        "pose_cm": 9.237,
+        "vel_mps": 0.707,
+        "jerk_ratio": 6.177,
+        "foot_skate_cmps": 31.521,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv4-Medium H96  LOD3 (5B  @10Hz)",
+        "family": "SLDC",
+        "payload_bytes": 5.0,
+        "wire_bytes": 7.0,
+        "hz": 10.0,
+        "payload_kbps": 0.4,
+        "wire_kbps": 0.56,
+        "mpjpe_cm": 15.712,
+        "p95_cm": 28.899,
+        "p99_cm": 44.508,
+        "root_cm": 6.632,
+        "pose_cm": 13.108,
+        "vel_mps": 1.031,
+        "jerk_ratio": 10.41,
+        "foot_skate_cmps": 66.735,
+        "gt_foot_skate_cmps": 5.434
+      },
+      {
+        "name": "SLDCv3-Wide   H128 LOD0 (21B @10Hz)",
+        "family": "Capacity",
+        "payload_bytes": 21.0,
+        "wire_bytes": 23.0,
+        "hz": 10.0,
+        "payload_kbps": 1.68,
+        "wire_kbps": 1.84,
+        "mpjpe_cm": 5.155,
+        "p95_cm": 13.579,
+        "p99_cm": 24.166,
+        "root_cm": 1.626,
+        "pose_cm": 4.731,
+        "vel_mps": 0.571,
+        "jerk_ratio": 5.44,
+        "foot_skate_cmps": 37.284,
+        "gt_foot_skate_cmps": 5.434
+      }
+    ],
+    "loss_sweep": [
+      {
+        "loss_pct": 0,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 0.0,
+          "p95_cm": 0.0,
+          "skate_cmps": 5.4,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 1.08,
+          "p95_cm": 2.15,
+          "skate_cmps": 15.8,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 1.08,
+          "p95_cm": 2.15,
+          "skate_cmps": 15.8,
+          "wire_bytes": 29.9
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 1.08,
+          "p95_cm": 2.15,
+          "skate_cmps": 15.8,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 2.81,
+          "p95_cm": 6.22,
+          "skate_cmps": 69.4,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 5.07,
+          "p95_cm": 9.05,
+          "skate_cmps": 77.9,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 2.33,
+          "p95_cm": 4.09,
+          "skate_cmps": 7.6,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 3.14,
+          "p95_cm": 5.69,
+          "skate_cmps": 11.1,
+          "wire_bytes": 23.0
+        }
+      },
+      {
+        "loss_pct": 10,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 1.93,
+          "p95_cm": 11.97,
+          "skate_cmps": 10.4,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 5.32,
+          "p95_cm": 26.24,
+          "skate_cmps": 47.5,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 2.07,
+          "p95_cm": 6.96,
+          "skate_cmps": 29.5,
+          "wire_bytes": 30.7
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 2.07,
+          "p95_cm": 6.96,
+          "skate_cmps": 29.5,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 3.91,
+          "p95_cm": 10.81,
+          "skate_cmps": 78.9,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 5.79,
+          "p95_cm": 11.25,
+          "skate_cmps": 84.5,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 2.89,
+          "p95_cm": 6.13,
+          "skate_cmps": 9.9,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 3.76,
+          "p95_cm": 7.98,
+          "skate_cmps": 13.4,
+          "wire_bytes": 23.0
+        }
+      },
+      {
+        "loss_pct": 20,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 3.56,
+          "p95_cm": 23.62,
+          "skate_cmps": 15.0,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 11.51,
+          "p95_cm": 49.95,
+          "skate_cmps": 78.0,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 3.09,
+          "p95_cm": 13.82,
+          "skate_cmps": 41.8,
+          "wire_bytes": 31.7
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 3.09,
+          "p95_cm": 13.82,
+          "skate_cmps": 41.8,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 4.9,
+          "p95_cm": 16.01,
+          "skate_cmps": 86.9,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 6.47,
+          "p95_cm": 14.75,
+          "skate_cmps": 90.0,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 3.39,
+          "p95_cm": 8.93,
+          "skate_cmps": 11.4,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 4.33,
+          "p95_cm": 10.56,
+          "skate_cmps": 15.7,
+          "wire_bytes": 23.0
+        }
+      },
+      {
+        "loss_pct": 30,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 5.91,
+          "p95_cm": 33.69,
+          "skate_cmps": 21.3,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 19.09,
+          "p95_cm": 73.32,
+          "skate_cmps": 105.1,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 4.27,
+          "p95_cm": 18.99,
+          "skate_cmps": 57.6,
+          "wire_bytes": 32.6
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 4.27,
+          "p95_cm": 18.99,
+          "skate_cmps": 57.6,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 6.11,
+          "p95_cm": 20.11,
+          "skate_cmps": 97.5,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 7.38,
+          "p95_cm": 18.68,
+          "skate_cmps": 96.9,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 4.05,
+          "p95_cm": 11.88,
+          "skate_cmps": 14.3,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 4.93,
+          "p95_cm": 12.77,
+          "skate_cmps": 17.6,
+          "wire_bytes": 23.0
+        }
+      },
+      {
+        "loss_pct": 40,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 7.61,
+          "p95_cm": 38.22,
+          "skate_cmps": 25.8,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 31.63,
+          "p95_cm": 125.18,
+          "skate_cmps": 122.2,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 5.08,
+          "p95_cm": 21.04,
+          "skate_cmps": 68.8,
+          "wire_bytes": 33.5
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 5.08,
+          "p95_cm": 21.04,
+          "skate_cmps": 68.8,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 7.03,
+          "p95_cm": 22.24,
+          "skate_cmps": 106.8,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 7.89,
+          "p95_cm": 20.2,
+          "skate_cmps": 102.8,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 4.52,
+          "p95_cm": 13.07,
+          "skate_cmps": 16.2,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 5.5,
+          "p95_cm": 14.32,
+          "skate_cmps": 20.5,
+          "wire_bytes": 23.0
+        }
+      },
+      {
+        "loss_pct": 50,
+        "raw_zoh_30hz": {
+          "mpjpe_cm": 9.28,
+          "p95_cm": 42.24,
+          "skate_cmps": 29.8,
+          "wire_bytes": 816.0
+        },
+        "delta_gop15_30hz": {
+          "mpjpe_cm": 42.7,
+          "p95_cm": 161.84,
+          "skate_cmps": 140.8,
+          "wire_bytes": 23.8
+        },
+        "delta_ack_30hz": {
+          "mpjpe_cm": 6.34,
+          "p95_cm": 23.88,
+          "skate_cmps": 83.7,
+          "wire_bytes": 34.4
+        },
+        "curv_dr_30hz": {
+          "mpjpe_cm": 6.34,
+          "p95_cm": 23.88,
+          "skate_cmps": 83.7,
+          "wire_bytes": 38.0
+        },
+        "curv_dr_10hz": {
+          "mpjpe_cm": 8.4,
+          "p95_cm": 25.35,
+          "skate_cmps": 116.0,
+          "wire_bytes": 38.0
+        },
+        "stateless_30hz": {
+          "mpjpe_cm": 8.7,
+          "p95_cm": 22.16,
+          "skate_cmps": 109.2,
+          "wire_bytes": 14.0
+        },
+        "sldc_v4_30hz": {
+          "mpjpe_cm": 5.05,
+          "p95_cm": 14.75,
+          "skate_cmps": 18.4,
+          "wire_bytes": 23.0
+        },
+        "sldc_v4_10hz": {
+          "mpjpe_cm": 6.22,
+          "p95_cm": 15.9,
+          "skate_cmps": 22.9,
+          "wire_bytes": 23.0
+        }
+      }
+    ],
+    "high_dynamic_top50": {
+      "curv_dr_30hz": {
+        "mpjpe_cm": 4.69,
+        "p95_cm": 20.81,
+        "p99_cm": 43.89,
+        "root_cm": 2.08,
+        "pose_cm": 3.72,
+        "vel_mps": 0.55,
+        "jerk_ratio": 3.64,
+        "foot_skate_cmps": 74.97,
+        "gt_foot_skate_cmps": 6.58
+      },
+      "curv_dr_10hz": {
+        "mpjpe_cm": 7.05,
+        "p95_cm": 22.13,
+        "p99_cm": 41.66,
+        "root_cm": 2.71,
+        "pose_cm": 5.93,
+        "vel_mps": 0.94,
+        "jerk_ratio": 7.02,
+        "foot_skate_cmps": 137.42,
+        "gt_foot_skate_cmps": 6.58
+      },
+      "sldc_med_30hz": {
+        "mpjpe_cm": 4.08,
+        "p95_cm": 11.72,
+        "p99_cm": 26.3,
+        "root_cm": 1.26,
+        "pose_cm": 3.68,
+        "vel_mps": 0.45,
+        "jerk_ratio": 3.32,
+        "foot_skate_cmps": 16.95,
+        "gt_foot_skate_cmps": 6.58
+      },
+      "sldc_med_10hz": {
+        "mpjpe_cm": 5.21,
+        "p95_cm": 13.43,
+        "p99_cm": 24.49,
+        "root_cm": 1.67,
+        "pose_cm": 4.76,
+        "vel_mps": 0.61,
+        "jerk_ratio": 4.36,
+        "foot_skate_cmps": 22.59,
+        "gt_foot_skate_cmps": 6.58
+      }
+    },
+    "capacity_params": {
+      "small": {
+        "total": 208980,
+        "encoder": 146896,
+        "decoder_core": 50196,
+        "fallback_head": 11888
+      },
+      "medium": {
+        "total": 367798,
+        "encoder": 247648,
+        "decoder_core": 98134,
+        "fallback_head": 22016
+      },
+      "wide": {
+        "total": 418372,
+        "encoder": 222112,
+        "decoder_core": 161044,
+        "fallback_head": 35216
+      }
+    }
+  },
+  "ablation_study": {
+    "rows": [
+      {
+        "variant": "A0: Stateless FSQ-AE (no dynamics)",
+        "mpjpe_30hz": 7.05,
+        "p95_30hz": 17.5,
+        "ee_30hz": 12.53,
+        "skate_30hz": 96.2,
+        "mpjpe_10hz": 8.91,
+        "skate_10hz": 120.5
+      },
+      {
+        "variant": "A1: SLDC v3 (2-Stage ResFSQ, uniform loss)",
+        "mpjpe_30hz": 3.89,
+        "p95_30hz": 11.2,
+        "ee_30hz": 6.3,
+        "skate_30hz": 31.9,
+        "mpjpe_10hz": 5.08,
+        "skate_10hz": 36.5
+      },
+      {
+        "variant": "A2: SLDC v4 Raw (+EE-Weighted Loss, IK OFF)",
+        "mpjpe_30hz": 3.74,
+        "p95_30hz": 10.7,
+        "ee_30hz": 5.43,
+        "skate_30hz": 29.0,
+        "mpjpe_10hz": 4.82,
+        "skate_10hz": 32.9
+      },
+      {
+        "variant": "A3: SLDC v4 + Post-Hoc Heuristic 2-Bone IK",
+        "mpjpe_30hz": 3.76,
+        "p95_30hz": 10.7,
+        "ee_30hz": 5.48,
+        "skate_30hz": 25.3,
+        "mpjpe_10hz": 4.85,
+        "skate_10hz": 31.0
+      },
+      {
+        "variant": "A4: SLDC v4 + Learned Contact-Intent 2-Bone IK (Full)",
+        "mpjpe_30hz": 3.85,
+        "p95_30hz": 10.8,
+        "ee_30hz": 5.74,
+        "skate_30hz": 13.9,
+        "mpjpe_10hz": 4.96,
+        "skate_10hz": 18.3
+      }
+    ],
+    "contact_acc_30hz_pct": 91.7,
+    "contact_acc_10hz_pct": 91.1
+  },
+  "zeroshot_cmu": {
+    "num_clips": 7,
+    "total_frames_30hz": 11183,
+    "contact_acc_30hz_pct": 91.3,
+    "rows": [
+      {
+        "name": "CMU Broadcast-GOP15 Delta (23B @30Hz)",
+        "kbps": 4.86,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 10.4,
+        "p95_cm": 38.6,
+        "p99_cm": 73.6,
+        "skate_cmps": 41.7
+      },
+      {
+        "name": "CMU Curv-DR (36B @30Hz)",
+        "kbps": 8.64,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 2.56,
+        "p95_cm": 11.1,
+        "p99_cm": 22.2,
+        "skate_cmps": 25.2
+      },
+      {
+        "name": "CMU Curv-DR (36B @10Hz)",
+        "kbps": 2.88,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 4.03,
+        "p95_cm": 13.2,
+        "p99_cm": 26.1,
+        "skate_cmps": 35.3
+      },
+      {
+        "name": "CMU SLDCv4 Clean 0% (Zero-Shot)",
+        "kbps": 5.04,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 3.0,
+        "p95_cm": 4.9,
+        "p99_cm": 6.0,
+        "skate_cmps": 4.8
+      },
+      {
+        "name": "CMU SLDCv4 @30Hz Raw (Zero-Shot)",
+        "kbps": 5.04,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 3.99,
+        "p95_cm": 9.7,
+        "p99_cm": 20.1,
+        "skate_cmps": 20.7
+      },
+      {
+        "name": "CMU SLDCv4 @30Hz +ContactIK (Zero-Shot)",
+        "kbps": 5.04,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 4.1,
+        "p95_cm": 9.7,
+        "p99_cm": 20.0,
+        "skate_cmps": 6.7
+      },
+      {
+        "name": "CMU SLDCv4 @30Hz Hybrid+IK (Zero-Shot)",
+        "kbps": 5.87,
+        "fallback_pct": 6.5,
+        "mpjpe_cm": 4.11,
+        "p95_cm": 11.0,
+        "p99_cm": 23.7,
+        "skate_cmps": 8.7
+      },
+      {
+        "name": "CMU SLDCv4 @10Hz +ContactIK (Zero-Shot)",
+        "kbps": 1.68,
+        "fallback_pct": 0.0,
+        "mpjpe_cm": 4.88,
+        "p95_cm": 11.8,
+        "p99_cm": 22.7,
+        "skate_cmps": 7.4
+      }
+    ]
+  },
+  "phase2_ood_hybrid": {
+    "held_out_actions": [
+      "fallAndGetUp",
+      "dance",
+      "jumps"
+    ],
+    "calibrated_tau_cm": 5.39,
+    "in_distribution": {
+      "classical_curv_dr_30hz": {
+        "mpjpe_cm": 4.05,
+        "p95_cm": 17.24,
+        "p99_cm": 39.1,
+        "root_cm": 1.64,
+        "pose_cm": 3.38,
+        "vel_mps": 0.46,
+        "jerk_ratio": 4.56,
+        "foot_skate_cmps": 61.75,
+        "gt_foot_skate_cmps": 5.54
+      },
+      "pure_sldc_no_fallback": {
+        "mpjpe_cm": 4.06,
+        "p95_cm": 11.45,
+        "p99_cm": 26.05,
+        "root_cm": 1.28,
+        "pose_cm": 3.65,
+        "vel_mps": 0.41,
+        "jerk_ratio": 4.49,
+        "foot_skate_cmps": 13.33,
+        "gt_foot_skate_cmps": 5.54
+      },
+      "hybrid_sldc_gated": {
+        "mpjpe_cm": 3.99,
+        "p95_cm": 11.64,
+        "p99_cm": 27.11,
+        "root_cm": 1.28,
+        "pose_cm": 3.57,
+        "vel_mps": 0.42,
+        "jerk_ratio": 4.83,
+        "foot_skate_cmps": 14.07,
+        "gt_foot_skate_cmps": 5.54,
+        "fallback_trigger_pct": 3.61,
+        "avg_wire_bytes": 23.79,
+        "avg_wire_kbps": 5.71
+      }
+    },
+    "ood_unseen_actions": {
+      "classical_curv_dr_30hz": {
+        "mpjpe_cm": 4.42,
+        "p95_cm": 18.62,
+        "p99_cm": 36.73,
+        "root_cm": 1.69,
+        "pose_cm": 3.78,
+        "vel_mps": 0.51,
+        "jerk_ratio": 3.65,
+        "foot_skate_cmps": 43.05,
+        "gt_foot_skate_cmps": 5.2
+      },
+      "pure_sldc_no_fallback": {
+        "mpjpe_cm": 4.99,
+        "p95_cm": 15.56,
+        "p99_cm": 27.62,
+        "root_cm": 1.25,
+        "pose_cm": 4.65,
+        "vel_mps": 0.51,
+        "jerk_ratio": 3.72,
+        "foot_skate_cmps": 16.63,
+        "gt_foot_skate_cmps": 5.2
+      },
+      "hybrid_sldc_gated": {
+        "mpjpe_cm": 4.8,
+        "p95_cm": 17.2,
+        "p99_cm": 34.31,
+        "root_cm": 1.39,
+        "pose_cm": 4.36,
+        "vel_mps": 0.58,
+        "jerk_ratio": 5.19,
+        "foot_skate_cmps": 22.0,
+        "gt_foot_skate_cmps": 5.2,
+        "fallback_trigger_pct": 18.55,
+        "avg_wire_bytes": 27.08,
+        "avg_wire_kbps": 6.5
+      }
+    }
+  },
+  "phase3_responsiveness_realism": {
+    "blackout_500ms_ttc_5cm": {
+      "curv_dr_30hz": {
+        "mean_ttc_ms": 98.3,
+        "median_ttc_ms": 33.3,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 31.13
+      },
+      "sldc_med_30hz": {
+        "mean_ttc_ms": 128.0,
+        "median_ttc_ms": 66.7,
+        "converged_pct": 99.6,
+        "mean_peak_cm": 20.26
+      }
+    },
+    "blackout_500ms_root_ttc_5cm": {
+      "curv_dr_30hz": {
+        "mean_ttc_ms": 76.4,
+        "median_ttc_ms": 33.3,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 24.18
+      },
+      "sldc_med_30hz": {
+        "mean_ttc_ms": 69.3,
+        "median_ttc_ms": 33.3,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 14.36
+      }
+    },
+    "juke_180deg_ttc_5cm": {
+      "curv_dr_30hz": {
+        "mean_ttc_ms": 124.3,
+        "median_ttc_ms": 66.7,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 46.29
+      },
+      "sldc_med_30hz": {
+        "mean_ttc_ms": 154.6,
+        "median_ttc_ms": 66.7,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 45.24
+      }
+    },
+    "juke_180deg_root_ttc_5cm": {
+      "curv_dr_30hz": {
+        "mean_ttc_ms": 40.4,
+        "median_ttc_ms": 0.0,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 14.82
+      },
+      "sldc_med_30hz": {
+        "mean_ttc_ms": 38.4,
+        "median_ttc_ms": 0.0,
+        "converged_pct": 100.0,
+        "mean_peak_cm": 12.86
+      }
+    },
+    "foot_skate_cmps_ge30": {
+      "Raw-Matrices ZOH (816B @30Hz)": 20.388,
+      "Quat/Oct Linear-DR (69B @30Hz)": 54.525,
+      "Compact Curv-DR (36B @30Hz)": 56.14,
+      "Compact Curv-DR (36B @10Hz)": 97.515,
+      "Broadcast GOP-15 Delta-Entropy (23.8B)": 99.732,
+      "Unicast 66ms-ACK Delta-Entropy (32.4B)": 56.14,
+      "Stateless FSQ-AE (12B @30Hz)": 96.227,
+      "Stateless FSQ-AE (12B @10Hz)": 120.484,
+      "SLDCv3-Small  H64  LOD0 (21B @10Hz)": 44.119,
+      "SLDCv4-Medium H96  LOD0 (21B @30Hz)": 13.894,
+      "SLDCv4-Medium H96  LOD0 (21B @10Hz)": 18.337,
+      "SLDCv4-Medium H96  LOD1 (13B @10Hz)": 22.111,
+      "SLDCv4-Medium H96  LOD2 (8B  @10Hz)": 31.521,
+      "SLDCv4-Medium H96  LOD3 (5B  @10Hz)": 66.735,
+      "SLDCv3-Wide   H128 LOD0 (21B @10Hz)": 37.284,
+      "Ground_Truth_Human": 5.434
+    }
+  },
+  "phase4_adversarial_and_cross_rig": {
+    "adversarial_udp_binary": {
+      "mean_mpjpe_cm": 16.6,
+      "p95_episode_cm": 30.47,
+      "nan_count": 0,
+      "reordered_rejected": 650,
+      "dupes_rejected": 273,
+      "accepted_monotonic": 4926,
+      "fallbacks_used": 185
+    },
+    "cross_rig_table": [
+      {
+        "rig_name": "0.70x Short/Child Rig",
+        "leg_len_m": 0.601,
+        "sldc_mpjpe_cm": 2.73,
+        "curv_dr_mpjpe_cm": 2.85,
+        "sldc_skate_cmps": 12.4,
+        "curv_skate_cmps": 43.0,
+        "max_bone_len_err_mm": 0.00024
+      },
+      {
+        "rig_name": "1.00x Adult Subject 5",
+        "leg_len_m": 0.859,
+        "sldc_mpjpe_cm": 3.88,
+        "curv_dr_mpjpe_cm": 3.99,
+        "sldc_skate_cmps": 14.0,
+        "curv_skate_cmps": 58.9,
+        "max_bone_len_err_mm": 0.00039
+      },
+      {
+        "rig_name": "1.35x Tall Giant Rig",
+        "leg_len_m": 1.159,
+        "sldc_mpjpe_cm": 5.22,
+        "curv_dr_mpjpe_cm": 5.34,
+        "sldc_skate_cmps": 15.8,
+        "curv_skate_cmps": 77.8,
+        "max_bone_len_err_mm": 0.00048
+      },
+      {
+        "rig_name": "Asymmetric Mech (1.45x Arms / 0.80x Legs)",
+        "leg_len_m": 0.687,
+        "sldc_mpjpe_cm": 4.1,
+        "curv_dr_mpjpe_cm": 3.92,
+        "sldc_skate_cmps": 12.8,
+        "curv_skate_cmps": 48.3,
+        "max_bone_len_err_mm": 0.00036
+      }
+    ]
+  }
+}

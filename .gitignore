@@ -1,0 +1,38 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Datasets (auto-downloaded by src/lafan1_ingest.py & src/cmu_zeroshot.py)
+data/
+
+# Rust & C compiled binaries / build cache
+native/latentsync-core/target/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.so
+*.dylib
+*.o
+
+# Large PyTorch checkpoints & legacy intermediate artifacts
+artifacts/*.pt
+artifacts/*.npz
+artifacts/sldc_v2_*.sldcw
+artifacts/sldc_weights_compact.json
+artifacts/js_parity_fixture.json
+artifacts/inline_report.html
+artifacts/benchmark_summary.png
+artifacts/eval_results.json
+artifacts/train_history.json
+artifacts/train_v2_history.json
+artifacts/train_v3_history.json
+
+# Temporary render files
+media/_promo_audio.wav
+media/_ffmpeg.log
+.DS_Store
+Thumbs.db

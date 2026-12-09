@@ -1,0 +1,94 @@
+{
+  "medium": [
+    {
+      "step": 400,
+      "elapsed_s": 94.0,
+      "clean_cm": 2.98,
+      "ge30_30hz_cm": 4.63,
+      "ge30_30hz_skate_raw": 35.6,
+      "ge30_30hz_skate_ik": 16.5,
+      "ge30_10hz_cm": 5.7,
+      "ge30_10hz_skate_ik": 21.7,
+      "contact_acc_pct": 90.0
+    },
+    {
+      "step": 800,
+      "elapsed_s": 185.8,
+      "clean_cm": 2.79,
+      "ge30_30hz_cm": 4.43,
+      "ge30_30hz_skate_raw": 32.7,
+      "ge30_30hz_skate_ik": 14.7,
+      "ge30_10hz_cm": 5.48,
+      "ge30_10hz_skate_ik": 19.4,
+      "contact_acc_pct": 90.8
+    },
+    {
+      "step": 1200,
+      "elapsed_s": 278.5,
+      "clean_cm": 2.51,
+      "ge30_30hz_cm": 4.13,
+      "ge30_30hz_skate_raw": 29.7,
+      "ge30_30hz_skate_ik": 14.0,
+      "ge30_10hz_cm": 5.13,
+      "ge30_10hz_skate_ik": 17.9,
+      "contact_acc_pct": 91.2
+    },
+    {
+      "step": 1600,
+      "elapsed_s": 370.3,
+      "clean_cm": 2.4,
+      "ge30_30hz_cm": 3.99,
+      "ge30_30hz_skate_raw": 28.5,
+      "ge30_30hz_skate_ik": 13.0,
+      "ge30_10hz_cm": 4.98,
+      "ge30_10hz_skate_ik": 16.9,
+      "contact_acc_pct": 91.3
+    },
+    {
+      "step": 2000,
+      "elapsed_s": 463.0,
+      "clean_cm": 2.38,
+      "ge30_30hz_cm": 3.97,
+      "ge30_30hz_skate_raw": 28.3,
+      "ge30_30hz_skate_ik": 13.0,
+      "ge30_10hz_cm": 4.94,
+      "ge30_10hz_skate_ik": 16.9,
+      "contact_acc_pct": 91.4
+    }
+  ],
+  "ood_holdout": [
+    {
+      "step": 400,
+      "elapsed_s": 92.2,
+      "clean_cm": 2.81,
+      "ge30_30hz_cm": 4.52,
+      "ge30_30hz_skate_raw": 37.9,
+      "ge30_30hz_skate_ik": 17.6,
+      "ge30_10hz_cm": 5.67,
+      "ge30_10hz_skate_ik": 22.8,
+      "contact_acc_pct": 90.5
+    },
+    {
+      "step": 800,
+      "elapsed_s": 185.8,
+      "clean_cm": 2.56,
+      "ge30_30hz_cm": 4.24,
+      "ge30_30hz_skate_raw": 33.2,
+      "ge30_30hz_skate_ik": 15.0,
+      "ge30_10hz_cm": 5.34,
+      "ge30_10hz_skate_ik": 19.8,
+      "contact_acc_pct": 91.0
+    },
+    {
+      "step": 1200,
+      "elapsed_s": 284.3,
+      "clean_cm": 2.44,
+      "ge30_30hz_cm": 4.11,
+      "ge30_30hz_skate_raw": 32.5,
+      "ge30_30hz_skate_ik": 14.4,
+      "ge30_10hz_cm": 5.17,
+      "ge30_10hz_skate_ik": 19.0,
+      "contact_acc_pct": 91.3
+    }
+  ]
+}

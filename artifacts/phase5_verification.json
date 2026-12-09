@@ -1,0 +1,57 @@
+{
+  "prod_model": "medium",
+  "bench_2048_10hz_ms": 1.62,
+  "bench_2048_30hz_ms": 1.909,
+  "bench_2048_100_ms": 2.192,
+  "hot_allocs": 0,
+  "encode_gating_us": 12.61,
+  "rust_parity_cm": "0.00001",
+  "wasm_parity_cm": "0.00001",
+  "wasm_kb": 114.2,
+  "c_abi_passed": true,
+  "udp_ticks": 108000,
+  "udp_entities": 32,
+  "udp_avg_decode_ms": 0.0332,
+  "udp_kbps_per_entity": 1.47,
+  "udp_reordered_rejected": 38917,
+  "udp_dupes_rejected": 58093,
+  "udp_malformed_rejected": 215,
+  "udp_nan_count": 0,
+  "native_cap": {
+    "medium_2048_ms": 1.617,
+    "medium_30hz_2048_ms": 2.012,
+    "medium_100_2048_ms": 2.211,
+    "small_2048_ms": 0.96,
+    "small_30hz_2048_ms": 1.138,
+    "wide_2048_ms": 2.322,
+    "wide_30hz_2048_ms": 2.744
+  },
+  "multicore_10k_rows": [
+    {
+      "threads": 1,
+      "entities": 10240,
+      "ms_per_tick": 10.8227,
+      "us_per_entity": 1.0569
+    },
+    {
+      "threads": 2,
+      "entities": 10240,
+      "ms_per_tick": 8.4024,
+      "us_per_entity": 0.8205
+    },
+    {
+      "threads": 4,
+      "entities": 10240,
+      "ms_per_tick": 5.0085,
+      "us_per_entity": 0.4891
+    },
+    {
+      "threads": 8,
+      "entities": 10240,
+      "ms_per_tick": 3.4214,
+      "us_per_entity": 0.3341
+    }
+  ],
+  "multicore_10k_best_ms": 3.421,
+  "multicore_10k_best_threads": 8
+}

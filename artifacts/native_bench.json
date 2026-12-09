@@ -1,0 +1,22 @@
+{
+  "weights_kb": 1436.8,
+  "hidden_dim": 96,
+  "latent_dim": 32,
+  "hot_path_heap_allocs": 0,
+  "encode_with_gating_us": 12.609,
+  "latency_rows": [
+    {"entities": 1, "ms_10hz_30loss": 0.0021, "ms_30hz_30loss": 0.0025, "ms_100pct_arrival": 0.0027},
+    {"entities": 16, "ms_10hz_30loss": 0.0168, "ms_30hz_30loss": 0.0184, "ms_100pct_arrival": 0.0198},
+    {"entities": 64, "ms_10hz_30loss": 0.0535, "ms_30hz_30loss": 0.0614, "ms_100pct_arrival": 0.0661},
+    {"entities": 256, "ms_10hz_30loss": 0.2015, "ms_30hz_30loss": 0.2296, "ms_100pct_arrival": 0.2482},
+    {"entities": 512, "ms_10hz_30loss": 0.3959, "ms_30hz_30loss": 0.4554, "ms_100pct_arrival": 0.4906},
+    {"entities": 1024, "ms_10hz_30loss": 0.7954, "ms_30hz_30loss": 0.9134, "ms_100pct_arrival": 0.9882},
+    {"entities": 2048, "ms_10hz_30loss": 1.6199, "ms_30hz_30loss": 1.9094, "ms_100pct_arrival": 2.1922}
+  ],
+  "multicore_10k_rows": [
+    {"threads": 1, "entities": 10240, "ms_per_tick": 10.8227, "us_per_entity": 1.0569},
+    {"threads": 2, "entities": 10240, "ms_per_tick": 8.4024, "us_per_entity": 0.8205},
+    {"threads": 4, "entities": 10240, "ms_per_tick": 5.0085, "us_per_entity": 0.4891},
+    {"threads": 8, "entities": 10240, "ms_per_tick": 3.4214, "us_per_entity": 0.3341}
+  ]
+}

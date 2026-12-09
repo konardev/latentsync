@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LatentSync v4 — Live WebAssembly 3D MoCap Codec Demo (LAFAN1 + CMU Zero-Shot)</title>
+<style>
+  :root {
+    --bg: #070b14; --panel: #0f172a; --card: #162033; --border: #25334d;
+    --fg: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+    --purple: #a855f7; --amber: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .pill {
+    font-size: 11px; font-family: ui-monospace, monospace; font-weight: 600;
+    padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--accent);
+  }
+  .pill.live { color: var(--green); border-color: rgba(34,197,94,0.45); }
+  .main { display: grid; grid-template-columns: 310px 1fr; flex: 1; min-height: 0; }
+  @media (max-width: 900px) { .main { grid-template-columns: 1fr; } }
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+  }
+  .sec { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
+  .sec h3 { margin: 0 0 8px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--fg); }
+  label span.val { font-family: ui-monospace, monospace; color: var(--accent); font-weight: 600; }
+  select, input[type=range] { width: 100%; margin-bottom: 8px; }
+  select {
+    background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 12px;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+  button {
+    appearance: none; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    padding: 7px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.12s;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.active { background: var(--accent); color: #04101a; border-color: var(--accent); }
+  button.warn { border-color: rgba(245,158,11,0.5); color: var(--amber); }
+  button.warn:hover { background: rgba(245,158,11,0.14); }
+  button.danger { border-color: rgba(239,68,68,0.5); color: var(--red); }
+  button.danger:hover { background: rgba(239,68,68,0.14); }
+  .stage-wrap { position: relative; display: flex; flex-direction: column; min-height: 540px; }
+  canvas#viewport { flex: 1; width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas#viewport:active { cursor: grabbing; }
+  .hud-top {
+    position: absolute; top: 12px; left: 12px; right: 12px; pointer-events: none;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .hud-card {
+    background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+  }
+  .hud-k { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .hud-v { font-size: 16px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+  .hud-s { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .legend-bar {
+    position: absolute; bottom: 12px; left: 12px; right: 12px; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px;
+    font-size: 11.5px;
+  }
+  .leg-group { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .badge-ood {
+    display: none; position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
+    background: rgba(245, 158, 11, 0.92); color: #0b0f19; font-weight: 800; font-size: 12px;
+    padding: 5px 14px; border-radius: 99px; letter-spacing: 0.03em; pointer-events: none;
+  }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>LatentSync SLDC v4 — Real WebAssembly 3D Codec Demo</h1>
+    <span id="wasm-pill" class="pill live">Loading latentsync_core.wasm...</span>
+  </div>
+  <div class="btn-row" style="width: 280px; margin: 0;">
+    <button id="btn-mode-hero" class="active">Hero 3D Comparison</button>
+    <button id="btn-mode-crowd">128-Avatar WASM MMO</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside>
+    <div class="sec">
+      <h3>Real MoCap Stream (Unseen Actors)</h3>
+      <select id="sel-clip"></select>
+      <div class="btn-row">
+        <button id="btn-play" class="active">Pause</button>
+        <button id="btn-reset-cam">Reset Camera</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Network Impairment &amp; Wire Tier</h3>
+      <label>Gilbert-Elliott Bursty Loss <span id="val-loss" class="val">30%</span></label>
+      <input id="rng-loss" type="range" min="0" max="50" step="5" value="30" />
+
+      <label>Transmit Tick Rate <span id="val-hz" class="val">30 Hz</span></label>
+      <select id="sel-hz">
+        <option value="1" selected>30 Hz (5.04k SLDC vs 8.64k Curv-DR)</option>
+        <option value="2">15 Hz (2.52k SLDC vs 4.32k Curv-DR)</option>
+        <option value="3">10 Hz (1.68k SLDC vs 2.88k Curv-DR)</option>
+      </select>
+
+      <label>Hierarchical Wire LOD</label>
+      <select id="sel-lod">
+        <option value="0" selected>LOD-0 Hero-HQ (23B wire / 21B pay)</option>
+        <option value="1">LOD-1 Hero-Base (15B wire / 13B pay)</option>
+        <option value="2">LOD-2 Mid Crowd (10B wire / 8B pay)</option>
+        <option value="3">LOD-3 Far Crowd (7B wire / 5B pay)</option>
+      </select>
+
+      <div class="btn-row">
+        <button id="btn-blackout" class="danger">⚡ 500ms Blackout</button>
+        <button id="btn-ood" class="warn">💥 OOD Ragdoll</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Contact-Locked IK &amp; Cross-Rig</h3>
+      <div class="toggle-row">
+        <span>Learned Contact 2-Bone IK</span>
+        <button id="btn-ik" class="active" style="padding:4px 10px;">ON</button>
+      </div>
+      <div class="toggle-row">
+        <span>Floor Foot-Skid Trails</span>
+        <button id="btn-trails" class="active" style="padding:4px 10px;">ON</button>
+      </div>
+      <label style="margin-top:8px;">Cross-Rig Scale (Single Weights) <span id="val-rig" class="val">1.00×</span></label>
+      <input id="rng-rig" type="range" min="0.70" max="1.40" step="0.05" value="1.00" />
+      <div class="toggle-row">
+        <span>Asymmetric Mech (1.45×A / 0.8×L)</span>
+        <button id="btn-mech" style="padding:4px 10px;">OFF</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Live Diagnostics</h3>
+      <div id="diag-text" style="font-size:11px; color:var(--muted); font-family:ui-monospace,monospace; line-height:1.6;">
+        Initializing real Rust→WASM codec...
+      </div>
+    </div>
+  </aside>
+
+  <div class="stage-wrap">
+    <canvas id="viewport"></canvas>
+    <div id="badge-ood" class="badge-ood">⚠ OOD ANOMALY — 1-BIT OCTAHEDRAL FALLBACK ACTIVE (45 B)</div>
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-k">SLDC v4 MPJPE (Live)</div>
+        <div id="hud-sldc-err" class="hud-v" style="color:var(--green);">-- cm</div>
+        <div id="hud-sldc-rate" class="hud-s">23 B/pkt · 5.52 kbps</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-k">Curvilinear-DR MPJPE</div>
+        <div id="hud-curv-err" class="hud-v" style="color:var(--purple);">-- cm</div>
+        <div id="hud-curv-rate" class="hud-s">38 B/pkt · 9.12 kbps</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-k">Foot-Skate (SLDC vs DR)</div>
+        <div id="hud-skate" class="hud-v" style="color:var(--accent);">-- vs --</div>
+        <div id="hud-ik-sub" class="hud-s">Analytical 2-Bone IK ON</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-k">WASM Decode Runtime</div>
+        <div id="hud-wasm-ms" class="hud-v">-- ms</div>
+        <div id="hud-pkts" class="hud-s">0 dropped · 0 fallback</div>
+      </div>
+    </div>
+    <div class="legend-bar">
+      <div class="leg-group">
+        <span><i class="dot" style="background:#38bdf8;"></i>Ground Truth Human</span>
+        <span><i class="dot" style="background:#22c55e;"></i>SLDC v4 (Real WASM + Contact-IK)</span>
+        <span><i class="dot" style="background:#a855f7;"></i>Curvilinear-DR (36B Classical)</span>
+        <span><i class="dot" style="background:#f59e0b;"></i>OOD Fallback Keyframe</span>
+      </div>
+      <div style="color:var(--muted); font-size:11px;">Drag to orbit 3D view · Scroll to zoom</div>
+    </div>
+  </div>
+</div>
+
+<script src="wasm_assets.js"></script>
+<script>
+(async function() {
+  const A = window.SLDC_DEMO_ASSETS;
+  if (!A) {
+    document.getElementById("wasm-pill").textContent = "Missing demo/wasm_assets.js — run src/export_wasm_demo.py";
+    return;
+  }
+
+  function b64ToU8(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // Instantiate REAL Rust-compiled latentsync_core.wasm!
+  const wasmBytes = b64ToU8(A.wasm_b64);
+  const weightBytes = b64ToU8(A.weights_b64);
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+  const ex = instance.exports;
+  const mem = () => ex.memory.buffer;
+
+  const MAX_ENT = 128;
+  const wPtr = ex.wasm_alloc(weightBytes.length);
+  new Uint8Array(mem(), wPtr, weightBytes.length).set(weightBytes);
+  const ctx = ex.sldc_context_create(wPtr, weightBytes.length, MAX_ENT);
+  ex.wasm_free(wPtr, weightBytes.length);
+  if (!ctx) throw new Error("WASM sldc_context_create failed");
+
+  document.getElementById("wasm-pill").textContent =
+    `REAL WASM (${A.wasm_kb} KB) · SLDC v4 (${A.weights_kb} KB) · 0 Dependencies`;
+
+  // Decode all real LAFAN1 + CMU Zero-Shot clips
+  const clips = A.clips.map(c => {
+    const raw = b64ToU8(c.frames_b64);
+    const f32 = new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
+    return { ...c, data: f32 };
+  });
+
+  const selClip = document.getElementById("sel-clip");
+  clips.forEach((c, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${c.label} [${c.source}]`;
+    selClip.appendChild(opt);
+  });
+
+  // Pre-allocate WASM linear memory buffers (zero GC / zero hot alloc!)
+  const rigPtr = ex.wasm_alloc(68);
+  const statePtr = ex.wasm_alloc(220);
+  const pktPoolPtr = ex.wasm_alloc(MAX_ENT * 64);
+  const lenPtr = ex.wasm_alloc(4);
+  const inpsPtr = ex.wasm_alloc(MAX_ENT * 12);
+  const outsPtr = ex.wasm_alloc(MAX_ENT * 416);
+
+  const PARENTS = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15];
+  const DT = 1.0 / 30.0;
+
+  // UI state
+  let mode = "hero"; // "hero" or "crowd"
+  let clipIdx = 0;
+  let playing = true;
+  let lossRate = 0.30;
+  let sendStride = 1;
+  let lodTier = 0;
+  let contactIkOn = true;
+  let showTrails = true;
+  let rigScale = 1.0;
+  let mechMode = false;
+  let blackoutLeft = 0;
+  let oodLeft = 0;
+  let tick = 0;
+  let inBad = false;
+  let dropCount = 0, fbCount = 0;
+
+  // Camera orbit state
+  let camYaw = 0.55, camPitch = 0.30, camDist = 5.6;
+  let dragging = false, lastMX = 0, lastMY = 0;
+
+  // Classical Curvilinear-DR reference state (exact JS twin for side-by-side comparison)
+  let curv = { init: false, x: 0, z: 0, y: 0.9, yaw: 0, vf: 0, vl: 0, vy: 0, vyaw: 0, ex: 0, ez: 0, eyaw: 0, bd: new Float32Array(48), tgtBd: new Float32Array(48), joints: new Float32Array(51) };
+  let gtJoints = new Float32Array(51);
+  let sldcJoints = new Float32Array(51);
+  let sldcUsedFb = false;
+  let prevGtL = null, prevGtR = null, prevSlL = null, prevSlR = null, prevDrL = null, prevDrR = null;
+  let skateSlSmooth = 10.0, skateDrSmooth = 50.0, errSlSmooth = 3.5, errDrSmooth = 4.0;
+  let trailSl = [], trailDr = [];
+  let crowdStates = [];
+
+  function currentRig(baseClip) {
+    const lens = new Float32Array(16);
+    for (let b = 0; b < 16; b++) {
+      let m = rigScale;
+      if (mechMode) {
+        if (b < 4) m = 1.15;
+        else if (b < 10) m = 1.45;
+        else m = 0.80;
+      }
+      lens[b] = baseClip.rig_lengths[b] * m;
+    }
+    const ll = 0.5 * ((lens[11] + lens[12]) + (lens[14] + lens[15]));
+    return { lens, ll, ratio: ll / baseClip.leg_len };
+  }
+
+  function applyRigToWasm(entityId, rig) {
+    const rv = new Float32Array(mem(), rigPtr, 17);
+    rv.set(rig.lens, 0);
+    rv[16] = rig.ll;
+    ex.sldc_set_rig(ctx, entityId, rigPtr);
+  }
+
+  function fk17(rx, rz, ry, yaw, bdirs, lens, out) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    out[0] = rx; out[1] = ry; out[2] = rz;
+    for (let c = 1; c < 17; c++) {
+      const b = c - 1;
+      let dx = bdirs[b*3], dy = bdirs[b*3+1], dz = bdirs[b*3+2];
+      const inv = 1.0 / Math.max(Math.hypot(dx, dy, dz), 1e-6);
+      dx *= inv; dy *= inv; dz *= inv;
+      const len = lens[b];
+      const p = PARENTS[c];
+      out[c*3]   = out[p*3]   + (dx * cy + dz * sy) * len;
+      out[c*3+1] = out[p*3+1] + dy * len;
+      out[c*3+2] = out[p*3+2] + (-dx * sy + dz * cy) * len;
+    }
+  }
+
+  function wrapAngle(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+
+  function resetSimulation() {
+    tick = 0; inBad = false; dropCount = 0; fbCount = 0;
+    trailSl = []; trailDr = [];
+    curv.init = false;
+    prevGtL = prevGtR = prevSlL = prevSlR = prevDrL = prevDrR = null;
+    const c = clips[clipIdx];
+    const rig = currentRig(c);
+    ex.sldc_set_contact_ik(ctx, contactIkOn ? 1 : 0);
+    for (let e = 0; e < MAX_ENT; e++) {
+      ex.sldc_reset_entity(ctx, e);
+      applyRigToWasm(e, rig);
+    }
+    crowdStates = [];
+    for (let e = 0; e < MAX_ENT; e++) {
+      const row = Math.floor(e / 16) - 3.5;
+      const col = (e % 16) - 7.5;
+      crowdStates.push({
+        gx: col * 2.1, gz: row * 2.3,
+        phase: (e * 17) % c.num_frames,
+        lod: e < 16 ? 0 : e < 48 ? 1 : e < 88 ? 2 : 3,
+        inBad: false,
+      });
+    }
+  }
+
+  function stepCurvDR(st, arrives, rig) {
+    if (!curv.init) {
+      curv.init = true;
+      curv.x = st.rx; curv.z = st.rz; curv.y = st.ry; curv.yaw = st.ryaw;
+      curv.vf = st.vf; curv.vl = st.vl; curv.vy = 0; curv.vyaw = st.vyaw;
+      curv.ex = curv.ez = curv.eyaw = 0;
+      curv.bd.set(st.bdirs); curv.tgtBd.set(st.bdirs);
+    } else {
+      const yawP = wrapAngle(curv.yaw + curv.vyaw * DT);
+      const sp = Math.sin(yawP), cp = Math.cos(yawP);
+      const xP = curv.x + (curv.vf * sp + curv.vl * cp) * DT;
+      const zP = curv.z + (curv.vf * cp - curv.vl * sp) * DT;
+      const yP = Math.max(0.15, Math.min(2.8, curv.y + curv.vy * DT * 0.5));
+      const xvp = xP + curv.ex * 0.45, zvp = zP + curv.ez * 0.45, yvp = wrapAngle(yawP + curv.eyaw * 0.45);
+      if (arrives) {
+        const nex = xvp - st.rx, nez = zvp - st.rz, ney = wrapAngle(yvp - st.ryaw);
+        const em = Math.hypot(nex, nez);
+        const bk = 0.55 * Math.max(0, Math.min(1, (em - 0.035) / 0.25));
+        const yk = 0.55 * Math.max(0, Math.min(1, (Math.abs(ney) - 0.08) / 0.35));
+        curv.ex = nex * bk; curv.ez = nez * bk; curv.eyaw = ney * yk;
+        curv.vy = (st.ry - curv.y) / DT;
+        curv.x = st.rx; curv.z = st.rz; curv.y = st.ry; curv.yaw = st.ryaw;
+        curv.vf = st.vf; curv.vl = st.vl; curv.vyaw = st.vyaw;
+        curv.tgtBd.set(st.bdirs);
+      } else {
+        curv.x = xP; curv.z = zP; curv.y = yP; curv.yaw = yawP;
+        curv.ex *= 0.45; curv.ez *= 0.45; curv.eyaw *= 0.45;
+      }
+      for (let i = 0; i < 48; i++) curv.bd[i] += 0.65 * (curv.tgtBd[i] - curv.bd[i]);
+    }
+    fk17(curv.x + curv.ex, curv.z + curv.ez, curv.y, wrapAngle(curv.yaw + curv.eyaw), curv.bd, rig.lens, curv.joints);
+  }
+
+  function getClipFrame(clip, frameIdx, ratio, invertOod) {
+    const f = frameIdx % clip.num_frames;
+    const off = f * 55;
+    const d = clip.data;
+    const bdirs = new Float32Array(48);
+    for (let b = 0; b < 16; b++) {
+      bdirs[b*3]   = d[off + 7 + b*3];
+      bdirs[b*3+1] = invertOod ? -d[off + 7 + b*3 + 1] : d[off + 7 + b*3 + 1];
+      bdirs[b*3+2] = d[off + 7 + b*3 + 2];
+    }
+    return {
+      rx: d[off] * ratio, rz: d[off+1] * ratio,
+      ry: (invertOod ? 1.15 : d[off+2]) * ratio, ryaw: d[off+3],
+      vf: d[off+4] * ratio, vl: d[off+5] * ratio, vyaw: d[off+6],
+      bdirs,
+    };
+  }
+
+  let lastWasmMs = 0;
+  function stepSim() {
+    const clip = clips[clipIdx];
+    const rig = currentRig(clip);
+
+    if (mode === "hero") {
+      if (tick > 0 && tick % clip.num_frames === 0) {
+        ex.sldc_reset_entity(ctx, 0);
+        applyRigToWasm(0, rig);
+        curv.init = false;
+        prevGtL = prevGtR = prevSlL = prevSlR = prevDrL = prevDrR = null;
+        trailSl = []; trailDr = [];
+      }
+      const invertOod = oodLeft > 0;
+      if (oodLeft > 0) oodLeft--;
+      const st = getClipFrame(clip, tick, rig.ratio, invertOod);
+      fk17(st.rx, st.rz, st.ry, st.ryaw, st.bdirs, rig.lens, gtJoints);
+
+      // Channel decision (Gilbert-Elliott bursty loss + optional 500ms blackout)
+      let arrives = (tick % clip.num_frames === 0);
+      if (tick > 0 && tick % sendStride === 0) {
+        if (blackoutLeft > 0) {
+          blackoutLeft--;
+          arrives = false;
+        } else if (lossRate > 0.001) {
+          const pB2G = Math.min(1.0, 1.0 / Math.max(1.2, 5.0 / sendStride));
+          const pG2B = Math.min(0.95, pB2G * lossRate / Math.max(0.05, 1.0 - lossRate));
+          if (inBad) { if (Math.random() < pB2G) inBad = false; }
+          else { if (Math.random() < pG2B) inBad = true; }
+          arrives = !inBad;
+        } else {
+          arrives = true;
+        }
+        if (!arrives) dropCount++;
+      }
+
+      // Encode + Decode via REAL compiled latentsync_core.wasm!
+      const t0 = performance.now();
+      const sf = new Float32Array(mem(), statePtr, 55);
+      sf[0] = st.rx; sf[1] = st.rz; sf[2] = st.ry; sf[3] = st.ryaw;
+      sf[4] = st.vf; sf[5] = st.vl; sf[6] = st.vyaw;
+      sf.set(st.bdirs, 7);
+      new Uint32Array(mem(), lenPtr, 1)[0] = 64;
+      ex.sldc_encode(ctx, 0, statePtr, lodTier, 0.065, tick & 0x7FF, pktPoolPtr, lenPtr);
+      const pktLen = new Uint32Array(mem(), lenPtr, 1)[0];
+
+      const iv = new Uint32Array(mem(), inpsPtr, 3);
+      iv[0] = 0; iv[1] = arrives ? pktPoolPtr : 0; iv[2] = arrives ? pktLen : 0;
+      ex.sldc_decode_batch(ctx, inpsPtr, 1, outsPtr);
+      lastWasmMs = performance.now() - t0;
+
+      const outF = new Float32Array(mem(), outsPtr, 103);
+      const outU8 = new Uint8Array(mem(), outsPtr + 412, 2);
+      sldcUsedFb = outU8[0] === 1;
+      if (arrives && pktLen >= 45) fbCount++;
+      for (let i = 0; i < 51; i++) sldcJoints[i] = outF[52 + i];
+
+      stepCurvDR(st, arrives, rig);
+
+      // Live MPJPE & Foot-Skate telemetry
+      let eSl = 0, eDr = 0;
+      for (let j = 0; j < 17; j++) {
+        eSl += Math.hypot(sldcJoints[j*3]-gtJoints[j*3], sldcJoints[j*3+1]-gtJoints[j*3+1], sldcJoints[j*3+2]-gtJoints[j*3+2]);
+        eDr += Math.hypot(curv.joints[j*3]-gtJoints[j*3], curv.joints[j*3+1]-gtJoints[j*3+1], curv.joints[j*3+2]-gtJoints[j*3+2]);
+      }
+      errSlSmooth = 0.88 * errSlSmooth + 0.12 * (eSl / 17.0 * 100.0);
+      errDrSmooth = 0.88 * errDrSmooth + 0.12 * (eDr / 17.0 * 100.0);
+
+      // Ground-plane foot-skate check on planted GT feet
+      const gtL = [gtJoints[13*3], gtJoints[13*3+1], gtJoints[13*3+2]];
+      const gtR = [gtJoints[16*3], gtJoints[16*3+1], gtJoints[16*3+2]];
+      const slL = [sldcJoints[13*3], sldcJoints[13*3+1], sldcJoints[13*3+2]];
+      const slR = [sldcJoints[16*3], sldcJoints[16*3+1], sldcJoints[16*3+2]];
+      const drL = [curv.joints[13*3], curv.joints[13*3+1], curv.joints[13*3+2]];
+      const drR = [curv.joints[16*3], curv.joints[16*3+1], curv.joints[16*3+2]];
+      if (prevGtL) {
+        for (const [g, pg, s, ps, d, pd] of [[gtL, prevGtL, slL, prevSlL, drL, prevDrL], [gtR, prevGtR, slR, prevSlR, drR, prevDrR]]) {
+          const gv = Math.hypot(g[0]-pg[0], g[2]-pg[2]) / DT;
+          if (g[1] < 0.14 * rig.ratio && gv < 0.22 * rig.ratio) {
+            const sv = Math.hypot(s[0]-ps[0], s[2]-ps[2]) / DT * 100.0;
+            const dv = Math.hypot(d[0]-pd[0], d[2]-pd[2]) / DT * 100.0;
+            skateSlSmooth = 0.90 * skateSlSmooth + 0.10 * sv;
+            skateDrSmooth = 0.90 * skateDrSmooth + 0.10 * dv;
+            trailSl.push({ x: s[0], z: s[2], life: 1.0 });
+            trailDr.push({ x: d[0], z: d[2], life: 1.0 });
+          }
+        }
+      }
+      prevGtL = gtL; prevGtR = gtR; prevSlL = slL; prevSlR = slR; prevDrL = drL; prevDrR = drR;
+      trailSl = trailSl.filter(p => (p.life -= 0.025) > 0);
+      trailDr = trailDr.filter(p => (p.life -= 0.025) > 0);
+
+      const hz = 30.0 / sendStride;
+      const wireB = [23, 15, 10, 7][lodTier];
+      document.getElementById("hud-sldc-err").textContent = errSlSmooth.toFixed(2) + " cm";
+      document.getElementById("hud-sldc-rate").textContent = `${wireB}B wire · ${(wireB*8*hz/1000).toFixed(2)} kbps`;
+      document.getElementById("hud-curv-err").textContent = errDrSmooth.toFixed(2) + " cm";
+      document.getElementById("hud-curv-rate").textContent = `38B wire · ${(38*8*hz/1000).toFixed(2)} kbps`;
+      document.getElementById("hud-skate").textContent = `${skateSlSmooth.toFixed(1)} vs ${skateDrSmooth.toFixed(1)}`;
+      document.getElementById("hud-ik-sub").textContent = `cm/s · Contact 2-Bone IK ${contactIkOn ? "ON" : "OFF"}`;
+      document.getElementById("hud-wasm-ms").textContent = lastWasmMs.toFixed(3) + " ms";
+      document.getElementById("hud-pkts").textContent = `${dropCount} dropped · ${fbCount} OOD fb`;
+      document.getElementById("badge-ood").style.display = (sldcUsedFb || invertOod) ? "block" : "none";
+      document.getElementById("diag-text").innerHTML =
+        `Tick: ${tick} | Frame: ${tick % clip.num_frames}/${clip.num_frames}<br>` +
+        `Packet: ${arrives ? (pktLen >= 45 ? "45B OOD FALLBACK" : pktLen + "B SLDC LOD-" + lodTier) : "DROPPED (GRU Extrapolating)"}<br>` +
+        `Cross-Rig LegLen: ${rig.ll.toFixed(3)} m (${mechMode ? "Mech" : rigScale.toFixed(2)+"×"})`;
+    } else {
+      // 128-Avatar Live WASM MMO Crowd Mode!
+      const t0 = performance.now();
+      let totalWireB = 0;
+      const iv = new Uint32Array(mem(), inpsPtr, MAX_ENT * 3);
+      for (let e = 0; e < MAX_ENT; e++) {
+        const cs = crowdStates[e];
+        const fIdx = (tick + cs.phase) % clip.num_frames;
+        if (tick > 0 && fIdx === 0) {
+          ex.sldc_reset_entity(ctx, e);
+          applyRigToWasm(e, rig);
+        }
+        const st = getClipFrame(clip, fIdx, rig.ratio, false);
+        st.rx += cs.gx; st.rz += cs.gz;
+        const sf = new Float32Array(mem(), statePtr, 55);
+        sf[0] = st.rx; sf[1] = st.rz; sf[2] = st.ry; sf[3] = st.ryaw;
+        sf[4] = st.vf; sf[5] = st.vl; sf[6] = st.vyaw;
+        sf.set(st.bdirs, 7);
+
+        let arrives = (tick === 0 || fIdx === 0);
+        if (tick > 0 && ((tick + e) % sendStride === 0)) {
+          if (lossRate > 0.001) {
+            const pB2G = 0.25, pG2B = pB2G * lossRate / Math.max(0.05, 1 - lossRate);
+            if (cs.inBad) { if (Math.random() < pB2G) cs.inBad = false; }
+            else { if (Math.random() < pG2B) cs.inBad = true; }
+            arrives = !cs.inBad;
+          } else arrives = true;
+        }
+        const pPtr = pktPoolPtr + e * 64;
+        new Uint32Array(mem(), lenPtr, 1)[0] = 64;
+        ex.sldc_encode(ctx, e, statePtr, cs.lod, 0.0, tick & 0x7FF, pPtr, lenPtr);
+        const plen = new Uint32Array(mem(), lenPtr, 1)[0];
+        if (arrives) totalWireB += plen;
+        iv[e*3] = e; iv[e*3+1] = arrives ? pPtr : 0; iv[e*3+2] = arrives ? plen : 0;
+      }
+      ex.sldc_decode_batch(ctx, inpsPtr, MAX_ENT, outsPtr);
+      lastWasmMs = performance.now() - t0;
+
+      const hz = 30.0 / sendStride;
+      const mbpsSldc = (16*23 + 32*15 + 40*10 + 40*7) * 8 * hz / 1e6;
+      const mbpsCurv = MAX_ENT * 38 * 8 * hz / 1e6;
+      document.getElementById("hud-sldc-err").textContent = "128 Live";
+      document.getElementById("hud-sldc-rate").textContent = `4-Tier LOD · ${mbpsSldc.toFixed(2)} Mbps total`;
+      document.getElementById("hud-curv-err").textContent = `${(mbpsCurv/mbpsSldc).toFixed(1)}× Less`;
+      document.getElementById("hud-curv-rate").textContent = `vs Curv-DR ${mbpsCurv.toFixed(2)} Mbps`;
+      document.getElementById("hud-skate").textContent = "0 Allocs";
+      document.getElementById("hud-ik-sub").textContent = "Batched 128-Entity WASM+IK";
+      document.getElementById("hud-wasm-ms").textContent = lastWasmMs.toFixed(2) + " ms";
+      document.getElementById("hud-pkts").textContent = `${(lastWasmMs/MAX_ENT*1000).toFixed(1)} µs/avatar (WASM)`;
+      document.getElementById("badge-ood").style.display = "none";
+      document.getElementById("diag-text").innerHTML =
+        `128 simultaneous real LAFAN1 avatars decoded via single WASM sldc_decode_batch call!<br>` +
+        `Tiers: 16×LOD0(23B), 32×LOD1(15B), 40×LOD2(10B), 40×LOD3(7B)`;
+    }
+    tick++;
+  }
+
+  // 3D Software Projection Renderer (Zero external WebGL/Three.js deps!)
+  const canvas = document.getElementById("viewport");
+  const g = canvas.getContext("2d");
+
+  function project(x, y, z, cx, cy, f, W, H) {
+    const dx = x - cx, dy = y - 0.95, dz = z - cy;
+    const cyaw = Math.cos(camYaw), syaw = Math.sin(camYaw);
+    const rx = dx * cyaw - dz * syaw;
+    const rz1 = dx * syaw + dz * cyaw;
+    const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+    const ry = dy * cp - rz1 * sp;
+    const rz = dy * sp + rz1 * cp + camDist;
+    if (rz < 0.2) return null;
+    return [W * 0.5 + (rx / rz) * f, H * 0.55 - (ry / rz) * f, rz];
+  }
+
+  function drawSkeleton(joints, offsetX, color, lineW, cx, cz, f, W, H, alpha = 1.0) {
+    g.save();
+    g.globalAlpha = alpha;
+    g.strokeStyle = color;
+    g.lineWidth = lineW;
+    g.lineCap = "round";
+    for (let c = 1; c < 17; c++) {
+      const p = PARENTS[c];
+      const a = project(joints[p*3] + offsetX, joints[p*3+1], joints[p*3+2], cx, cz, f, W, H);
+      const b = project(joints[c*3] + offsetX, joints[c*3+1], joints[c*3+2], cx, cz, f, W, H);
+      if (a && b) {
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+    }
+    // Highlight head & planted feet
+    for (const j of [4, 7, 10, 13, 16]) {
+      const pt = project(joints[j*3] + offsetX, joints[j*3+1], joints[j*3+2], cx, cz, f, W, H);
+      if (pt) {
+        g.fillStyle = color;
+        g.beginPath(); g.arc(pt[0], pt[1], j === 4 ? lineW * 2.1 : lineW * 1.25, 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#070b14";
+    g.fillRect(0, 0, W, H);
+
+    const f = Math.min(W, H) * 0.92;
+    const cx = mode === "hero" ? gtJoints[0] : 0;
+    const cz = mode === "hero" ? gtJoints[2] : 0;
+
+    // Ground grid
+    const gridR = mode === "hero" ? 6 : 18;
+    const step = mode === "hero" ? 1 : 2;
+    g.strokeStyle = "rgba(56, 189, 248, 0.11)";
+    g.lineWidth = 1;
+    const gx0 = Math.floor(cx / step) * step, gz0 = Math.floor(cz / step) * step;
+    for (let i = -gridR; i <= gridR; i += step) {
+      const a = project(gx0 + i, 0, gz0 - gridR, cx, cz, f, W, H);
+      const b = project(gx0 + i, 0, gz0 + gridR, cx, cz, f, W, H);
+      if (a && b) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+      const c = project(gx0 - gridR, 0, gz0 + i, cx, cz, f, W, H);
+      const d = project(gx0 + gridR, 0, gz0 + i, cx, cz, f, W, H);
+      if (c && d) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.stroke(); }
+    }
+
+    if (mode === "hero") {
+      // Side-by-side: Left (-1.35m) = SLDC v4 overlaid on GT ghost; Right (+1.35m) = Curv-DR overlaid on GT ghost!
+      const sep = 1.35;
+      if (showTrails) {
+        for (const p of trailSl) {
+          const pt = project(p.x - sep, 0.02, p.z, cx, cz, f, W, H);
+          if (pt) { g.fillStyle = `rgba(34,197,94,${p.life*0.75})`; g.beginPath(); g.arc(pt[0], pt[1], 3.5, 0, Math.PI*2); g.fill(); }
+        }
+        for (const p of trailDr) {
+          const pt = project(p.x + sep, 0.02, p.z, cx, cz, f, W, H);
+          if (pt) { g.fillStyle = `rgba(168,85,247,${p.life*0.75})`; g.beginPath(); g.arc(pt[0], pt[1], 3.5, 0, Math.PI*2); g.fill(); }
+        }
+      }
+      drawSkeleton(gtJoints, -sep, "#38bdf8", 2.0, cx, cz, f, W, H, 0.42);
+      drawSkeleton(sldcJoints, -sep, sldcUsedFb ? "#f59e0b" : "#22c55e", 3.4, cx, cz, f, W, H, 1.0);
+      drawSkeleton(gtJoints, +sep, "#38bdf8", 2.0, cx, cz, f, W, H, 0.42);
+      drawSkeleton(curv.joints, +sep, "#a855f7", 3.4, cx, cz, f, W, H, 1.0);
+
+      // Floating 3D labels
+      const pL = project(gtJoints[0] - sep, 2.05 * rigScale, gtJoints[2], cx, cz, f, W, H);
+      const pR = project(gtJoints[0] + sep, 2.05 * rigScale, gtJoints[2], cx, cz, f, W, H);
+      g.font = "700 12px ui-monospace, monospace"; g.textAlign = "center";
+      if (pL) { g.fillStyle = sldcUsedFb ? "#f59e0b" : "#22c55e"; g.fillText(sldcUsedFb ? "SLDC v4 [45B OOD FALLBACK]" : "SLDC v4 (WASM + Contact-IK)", pL[0], pL[1]); }
+      if (pR) { g.fillStyle = "#a855f7"; g.fillText("Curvilinear-DR (36B Classical)", pR[0], pR[1]); }
+    } else {
+      const lodCols = ["#22c55e", "#38bdf8", "#f59e0b", "#94a3b8"];
+      const outAll = new Float32Array(mem(), outsPtr, MAX_ENT * 104);
+      for (let e = 0; e < MAX_ENT; e++) {
+        const sub = outAll.subarray(e * 104 + 52, e * 104 + 103);
+        drawSkeleton(sub, 0, lodCols[crowdStates[e].lod], 1.6, cx, cz, f, W, H, 0.92);
+      }
+    }
+  }
+
+  // Event bindings
+  selClip.onchange = () => { clipIdx = +selClip.value; resetSimulation(); };
+  document.getElementById("rng-loss").oninput = e => { lossRate = (+e.target.value) / 100.0; document.getElementById("val-loss").textContent = e.target.value + "%"; };
+  document.getElementById("sel-hz").onchange = e => { sendStride = +e.target.value; document.getElementById("val-hz").textContent = (30 / sendStride) + " Hz"; };
+  document.getElementById("sel-lod").onchange = e => { lodTier = +e.target.value; };
+  document.getElementById("btn-play").onclick = e => { playing = !playing; e.target.textContent = playing ? "Pause" : "Play"; e.target.classList.toggle("active", playing); };
+  document.getElementById("btn-reset-cam").onclick = () => { camYaw = 0.55; camPitch = 0.30; camDist = mode === "hero" ? 5.6 : 19.0; };
+  document.getElementById("btn-blackout").onclick = () => { blackoutLeft = 15; };
+  document.getElementById("btn-ood").onclick = () => { oodLeft = 20; };
+  document.getElementById("btn-ik").onclick = e => {
+    contactIkOn = !contactIkOn;
+    ex.sldc_set_contact_ik(ctx, contactIkOn ? 1 : 0);
+    e.target.textContent = contactIkOn ? "ON" : "OFF"; e.target.classList.toggle("active", contactIkOn);
+  };
+  document.getElementById("btn-trails").onclick = e => {
+    showTrails = !showTrails; e.target.textContent = showTrails ? "ON" : "OFF"; e.target.classList.toggle("active", showTrails);
+  };
+  document.getElementById("rng-rig").oninput = e => {
+    rigScale = +e.target.value; document.getElementById("val-rig").textContent = rigScale.toFixed(2) + "×";
+    const rig = currentRig(clips[clipIdx]);
+    for (let i = 0; i < MAX_ENT; i++) applyRigToWasm(i, rig);
+  };
+  document.getElementById("btn-mech").onclick = e => {
+    mechMode = !mechMode; e.target.textContent = mechMode ? "ON" : "OFF"; e.target.classList.toggle("active", mechMode);
+    const rig = currentRig(clips[clipIdx]);
+    for (let i = 0; i < MAX_ENT; i++) applyRigToWasm(i, rig);
+  };
+  document.getElementById("btn-mode-hero").onclick = e => {
+    mode = "hero"; camDist = 5.6;
+    e.target.classList.add("active"); document.getElementById("btn-mode-crowd").classList.remove("active");
+    resetSimulation();
+  };
+  document.getElementById("btn-mode-crowd").onclick = e => {
+    mode = "crowd"; camDist = 19.5; camPitch = 0.42;
+    e.target.classList.add("active"); document.getElementById("btn-mode-hero").classList.remove("active");
+    resetSimulation();
+  };
+
+  canvas.onmousedown = e => { dragging = true; lastMX = e.clientX; lastMY = e.clientY; };
+  window.onmouseup = () => { dragging = false; };
+  window.onmousemove = e => {
+    if (!dragging) return;
+    camYaw += (e.clientX - lastMX) * 0.008;
+    camPitch = Math.max(0.05, Math.min(1.25, camPitch + (e.clientY - lastMY) * 0.008));
+    lastMX = e.clientX; lastMY = e.clientY;
+  };
+  canvas.onwheel = e => { e.preventDefault(); camDist = Math.max(2.5, Math.min(35.0, camDist * (1 + e.deltaY * 0.001))); };
+
+  resetSimulation();
+  let lastTickT = performance.now();
+  function loop(now) {
+    if (playing && now - lastTickT >= 33.33) {
+      stepSim();
+      lastTickT = now;
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
