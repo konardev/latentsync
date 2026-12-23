@@ -4,7 +4,7 @@
 
 A verifiable, zero-dependency **C++17 / PyTorch** semantic latent state-synchronization codec built for **high-DoF articulated robotic teleoperation** over jammed/degraded (DDIL) electronic warfare links. Validated on a **19-DoF EOD Quadruped + 6-DoF Manipulator Arm + Parallel Gripper** (`25` URDF links, `58,320` coupled loco-manipulation frames) with a **3-tier Matryoshka FSQ binary protocol (`12 B → 8 B → 5 B` = `2.88 → 1.92 → 1.20 kbps @ 30 Hz`)**, **calibrated per-joint & 3D end-effector uncertainty (`σ`)**, **encoder-side OOD collision/rollover fallback (`37 B`)**, **`221.8 KB` packed weights**, and **`22.0 µs/tick` bare-CPU encode + decode + FK latency (`1,516×` faster than 30 Hz)**.
 
-> SBIR-Readiness Roadmap: **[docs/ROADMAP.md](docs/ROADMAP.md)** · 60s Split-Screen Demo: **[media/latentsync_sbir_demo_60s.mp4](media/latentsync_sbir_demo_60s.mp4)** · Offline Interactive 3D Digital Twin: **[demo/robotics_twin.html](demo/robotics_twin.html)** · License: **[MIT](LICENSE)**
+> Technical Report: **[docs/TECHNICAL_REPORT_V5.md](docs/TECHNICAL_REPORT_V5.md)** · SBIR Roadmap: **[docs/ROADMAP.md](docs/ROADMAP.md)** · 60s Split-Screen Demo: **[media/latentsync_sbir_demo_60s.mp4](media/latentsync_sbir_demo_60s.mp4)** · Offline 3D Twin: **[demo/robotics_twin.html](demo/robotics_twin.html)** · License: **[MIT](LICENSE)**
 
 ---
 
