@@ -1,0 +1,2 @@
+run_name,config,epochs,packed_kb,12B_ee_cm,8B_ee_cm,5B_ee_cm,dyn_ee_cm,12B_link_cm,foot_skate_cms,contact_acc_pct,unc_cov_2sig_pct,unc_bo_monotonic_pct,ood_tpr_pct,ood_fpr_pct
+latentsync_v5_eod19,compact,45,221.8,2.257,2.739,7.365,3.405,2.326,18.618,96.345,95.806,100.0,100.0,61.357

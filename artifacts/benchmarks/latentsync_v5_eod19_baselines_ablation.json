@@ -1,0 +1,95 @@
+{
+  "loss_rate": 0.3,
+  "kinematic_baselines": [
+    {
+      "method": "Baseline A1: Delta+Zstd (GOP-30)",
+      "avg_bytes": 13.92,
+      "kbps": 3.34,
+      "ee_mean_cm": 32.162,
+      "ee_p95_cm": 123.598,
+      "link_mpjpe_cm": 29.728,
+      "foot_skate_cms": 33.48
+    },
+    {
+      "method": "Baseline A2: Raw Snapshot + Curv-DR (37B)",
+      "avg_bytes": 37.0,
+      "kbps": 8.88,
+      "ee_mean_cm": 1.129,
+      "ee_p95_cm": 4.368,
+      "link_mpjpe_cm": 1.486,
+      "foot_skate_cms": 20.35
+    },
+    {
+      "method": "Ablation: Stateless FSQ 12B (No Kalman)",
+      "avg_bytes": 12.0,
+      "kbps": 2.88,
+      "ee_mean_cm": 7.722,
+      "ee_p95_cm": 18.087,
+      "link_mpjpe_cm": 7.077,
+      "foot_skate_cms": 54.15
+    },
+    {
+      "method": "Ablation: Stateless FSQ 8B (No Kalman)",
+      "avg_bytes": 8.0,
+      "kbps": 1.92,
+      "ee_mean_cm": 7.59,
+      "ee_p95_cm": 17.264,
+      "link_mpjpe_cm": 7.219,
+      "foot_skate_cms": 53.7
+    },
+    {
+      "method": "Ablation: Stateless FSQ 5B (No Kalman)",
+      "avg_bytes": 5.0,
+      "kbps": 1.2,
+      "ee_mean_cm": 8.061,
+      "ee_p95_cm": 19.871,
+      "link_mpjpe_cm": 7.373,
+      "foot_skate_cms": 53.57
+    },
+    {
+      "method": "LatentSync v5 Neural Kalman 12B",
+      "avg_bytes": 12.0,
+      "kbps": 2.88,
+      "ee_mean_cm": 2.56,
+      "ee_p95_cm": 6.668,
+      "link_mpjpe_cm": 2.611,
+      "foot_skate_cms": 18.61
+    },
+    {
+      "method": "LatentSync v5 Neural Kalman 8B",
+      "avg_bytes": 8.0,
+      "kbps": 1.92,
+      "ee_mean_cm": 3.086,
+      "ee_p95_cm": 7.7,
+      "link_mpjpe_cm": 3.07,
+      "foot_skate_cms": 28.49
+    },
+    {
+      "method": "LatentSync v5 Neural Kalman 5B",
+      "avg_bytes": 5.0,
+      "kbps": 1.2,
+      "ee_mean_cm": 7.892,
+      "ee_p95_cm": 14.625,
+      "link_mpjpe_cm": 7.739,
+      "foot_skate_cms": 56.6
+    }
+  ],
+  "video_baseline": {
+    "h265_3kbps": {
+      "target_kbps": 3.0,
+      "realized_kbps": 14.4,
+      "file_bytes": 10803,
+      "psnr_db": 20.95,
+      "depth_3d_available": false,
+      "artifact_mp4": "/content/drive/MyDrive/latentsync/benchmarks/baseline_h265_3kbps.mp4"
+    },
+    "h265_6kbps": {
+      "target_kbps": 6.0,
+      "realized_kbps": 14.37,
+      "file_bytes": 10781,
+      "psnr_db": 20.9,
+      "depth_3d_available": false,
+      "artifact_mp4": "/content/drive/MyDrive/latentsync/benchmarks/baseline_h265_6kbps.mp4"
+    }
+  }
+}

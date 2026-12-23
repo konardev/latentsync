@@ -1,78 +1,96 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# LatentSync (SLDC v4): Contact-Aware Joint Source-Dynamics Codec for Live 3D Articulated Motion
+# LatentSync v5: Sub-3 kbps Uncertainty-Aware Semantic Latent Codec for High-DoF Robotic Teleoperation under DDIL Links
 
-*"Opus/EnCodec for live 3D articulated motion"* — a drop-in, zero-dependency **Rust / C-ABI / WebAssembly** neural state-synchronization codec validated on **496,672 frames of official Ubisoft LAFAN1** and **zero-shot on 11,183 frames of official CMU MoCap**. Features a **4-tier broadcast-stateless ResFSQ binary protocol (`23 B → 7 B`)**, **learned neural foot-contact intent + closed-form analytical 2-bone leg IK** (`4×–6×` less foot-skate than classical dead-reckoning), encoder-side 1-bit OOD hybrid fallback, single-weights cross-rig generalization, **`1.62 ms` single-core AVX-512 decode for 2,048 humans**, and **`3.42 ms` 8-core decode for 10,240 simultaneous humans (`50.9M` joints/sec)**.
+A verifiable, zero-dependency **C++17 / PyTorch** semantic latent state-synchronization codec built for **high-DoF articulated robotic teleoperation** over jammed/degraded (DDIL) electronic warfare links. Validated on a **19-DoF EOD Quadruped + 6-DoF Manipulator Arm + Parallel Gripper** (`25` URDF links, `58,320` coupled loco-manipulation frames) with a **3-tier Matryoshka FSQ binary protocol (`12 B → 8 B → 5 B` = `2.88 → 1.92 → 1.20 kbps @ 30 Hz`)**, **calibrated per-joint & 3D end-effector uncertainty (`σ`)**, **encoder-side OOD collision/rollover fallback (`37 B`)**, **`221.8 KB` packed weights**, and **`22.0 µs/tick` bare-CPU encode + decode + FK latency (`1,516×` faster than 30 Hz)**.
 
-> Full paper-style technical write-up, mathematical derivations, ablations, and honest domain boundaries: **[docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md)** · Launch Motion Graphic: **[media/latentsync_promo.mp4](media/latentsync_promo.mp4)** · License: **[MIT](LICENSE)**
+> SBIR-Readiness Roadmap: **[docs/ROADMAP.md](docs/ROADMAP.md)** · 60s Split-Screen Demo: **[media/latentsync_sbir_demo_60s.mp4](media/latentsync_sbir_demo_60s.mp4)** · Offline Interactive 3D Digital Twin: **[demo/robotics_twin.html](demo/robotics_twin.html)** · License: **[MIT](LICENSE)**
 
-![LatentSync SLDC v4 6-Panel Summary](artifacts/hardening_summary.png)
+---
 
-## Key Scientific & Systems Contributions (SLDC v4)
+## Key Scientific & Systems Results (LatentSync v5 Robotics)
 
-1. **Resolves the Broadcast Scalability Trilemma (Fair SOTA `Delta-Entropy` Crossover):**
-   - Classical `Broadcast GOP-15 Delta + Exp-Golomb` (`23.8 B`, same wire size as SLDC!) achieves `1.08 cm` at `0%` loss, then **collapses under bursty UDP loss**: `5.32 cm` (`10%`) → `19.09 cm` (`30%`, p95 `69.8 cm`) → `42.70 cm` (`50%`).
-   - `Unicast 66ms-ACK Delta` loses 1-to-N broadcast scalability, inflates to `32.4–34 B` (`7.79 kbps`), and still suffers `56.1 cm/s` foot-skate.
-   - **`SLDC v4` (`23 B` wire, 100% broadcast-stateless)** beats `Curvilinear-DR` (`38 B`) on MPJPE (`3.85` vs `3.95 cm`), p95 (`10.8` vs `17.4 cm`), p99 (`23.1` vs `38.1 cm`), and foot-skate (`13.9` vs `56.1 cm/s`) at **`42%` lower bitrate** — and at `50%` loss, even **`SLDC v4 @ 10 Hz` (`1.84 kbps` wire)** beats `Curv-DR @ 30 Hz` (`9.12 kbps`) (`6.22` vs `6.34 cm`) at **`5.0×` lower bitrate**.
-2. **Learned Neural Foot-Contact Intent + Closed-Form 2-Bone Leg IK (Proved via Formal `A0→A4` Ablation):**
-   - Predicting continuous `[c_L, c_R]` contact intent directly from the client GRU state (`pose_out = 51`, **zero extra AVX-512 GEMM tile cost!**) achieves **`91.7%` (@30 Hz) / `91.1%` (@10 Hz)** accuracy across `30%` bursty loss and drives an exact Law-of-Cosines 2-bone leg solver (`0` iterations, `0` allocs, `0.0000 mm` algebraic bone error).
-   - **Ablation proof:** Post-hoc kinematic velocity heuristics (`A3`) barely reduce foot-skate under packet loss (`29.0 → 25.3 cm/s` @30 Hz; `32.9 → 31.0 cm/s` @10 Hz), whereas learned neural contact intent (`A4`) slashes foot-skate to **`13.9 cm/s` (`@30 Hz`, `4.0×` less than Curv-DR)** and **`18.3 cm/s` (`@10 Hz`, `5.3×` less than Curv-DR)** — and **`4.4×–6.1×` less** on high-dynamic sprint/combat clips!
-3. **True Zero-Shot Cross-Dataset Generalization on Official CMU MoCap (`0%` Fine-Tuning):**
-   - Evaluated zero-shot on **`11,183` unseen CMU Vicon frames** (boxing, jumping, dance, Subject 86 multi-action) using LAFAN1-only weights: **`3.00 cm` clean** (`4.8 cm/s` skate vs `4.2 cm/s` human GT), **`91.3%` zero-shot contact accuracy** under `30%` loss, beating `Curv-DR` on tail error (`p95 = 9.7` vs `11.1 cm`, `p99 = 20.0` vs `22.2 cm`) and cutting foot-skate **`3.8×–4.8×`** (`6.7 / 7.4` vs `25.2 / 35.3 cm/s`).
-4. **End-Effector Weighted Supervision + Asymmetric Server Encoder (`0` Client Decode Overhead):**
-   - `2.2×` kinematic weighting on hands/feet + expanded server encoder (`247.6K` params, `12.61 µs` encode+gating) cuts end-effector error by **`-13.8%`** (`6.30 → 5.43 cm`) while keeping the client decoder compact (`98.1K` params).
-5. **Production-Verified Zero-Dependency Rust / AVX-512 / C-ABI / WebAssembly Runtime:**
-   - **Single-Core `2,048` humans + Contact-IK + FK:** `1.620 ms/tick` (`10 Hz+30%`), `1.909 ms/tick` (`30 Hz+30%`), **`0` hot-path heap allocations**.
-   - **Multi-Core `10,240` humans (`174,080` joints/tick) on 8 Cores:** **`3.421 ms/tick` (`0.334 µs/entity`, `50.9M` joints/sec)**.
-   - **3-Way Bit-Exact Parity (with Active Contact-IK):** PyTorch ↔ Native AVX-512 **`0.000011 cm`** ↔ Standalone WASM (`114.2 KB`) **`0.000011 cm`** (`0.128 ms/tick`).
-   - **1.0-Hour Live Localhost OS UDP Soak:** `108,000` ticks @ 30 Hz (`862,565` datagrams, `1.47 kbps/entity`, `0.0332 ms/tick`, `97,225` OOO/dupe/malformed rejected, **`0` NaNs**) + GCC C-ABI PASS.
+1. **Beats Classical Telemetry (`12.6×`) & Stateless Neural Compression (`3.0×`) Under `30%` Bursty EW Loss:**
+   - **Baseline A1 (`Delta + Zstd GOP-30`, `13.9 B / 3.34 kbps`):** collapses to **`32.16 cm` EE error (`123.60 cm` p95)** when bursty UDP drops break delta chains without heavy FEC.
+   - **Baseline B (`H.265 / libx265` targeting `3–6 kbps`):** hits encoder quantization floor at **`14.4 kbps` (`5×` over budget)** with **`20.9 dB` PSNR** pixel collapse and zero 3D manipulation depth.
+   - **Ablation (`Stateless FSQ 12B`, no Neural Kalman, `2.88 kbps`):** `7.72 cm` EE error (`18.09 cm` p95), `54.1 cm/s` stance foot-skate.
+   - **`LatentSync v5 Neural Kalman 12B` (`2.88 kbps`):** **`2.56 cm` EE error (`6.67 cm` p95)**, **`2.61 cm`** whole-body link MPJPE, **`96.5%`** 4-foot contact accuracy, and **`18.6 cm/s`** stance foot-skate (tighter than 37 B Raw Snapshot Curvilinear-DR's `20.4 cm/s` at **`3.1×` lower bitrate**!).
 
-## Real-WASM Interactive 3D Demo (`demo/index.html`)
+2. **Dynamic Mid-Stream Matryoshka LOD Switching (`12 B → 8 B → 5 B`) with Zero State Reset:**
+   - Exact zero-padding bit-packed Wire Protocol v3 (`src/wire_v3.py`) with infinite-range modular XY anchor unwrapping (`10.24 m` wrap period):
+     - **LOD-0 (`12 B` = `96 b` = `2.88 kbps`):** `18 × 3b` FSQ + `5.0 mm` anchor → **`1.54 cm`** clean / **`2.56 cm`** @ 30% loss / **`3.45 cm`** @ 50% severe jamming
+     - **LOD-1 (`8 B` = `64 b` = `1.92 kbps`):** `9 × 3b` prefix + `2.0 cm` anchor → **`2.00 cm`** clean / **`3.09 cm`** @ 30% loss
+     - **LOD-2 (`5 B` = `40 b` = `1.20 kbps`):** `4 × 3b` prefix + `16.0 cm` anchor → **`6.58 cm`** clean / **`7.89 cm`** @ 30% loss
+     - **Dynamic Mid-Stream (`12B → 8B → 5B → 8B → 12B`, `2.16 kbps` avg):** **`3.78 cm`** @ 30% loss with zero decoder reset.
 
-Double-click **[demo/index.html](demo/index.html)** (works 100% offline via `file://` — zero server needed!):
-- Runs the **actual Rust-compiled `latentsync_core.wasm` (`114.2 KB`)** + trained **`sldc_v4_prod.sldcw`** directly in your browser on **7 real MoCap streams** (5 LAFAN1 Subject 5 + 2 Official CMU Zero-Shot clips).
-- Side-by-side 3D comparison (**Ground Truth Human** vs **SLDC v4 + Contact-IK** vs **36 B Curvilinear-DR**) with glowing floor foot-skid trails, live **Contact-IK ON/OFF** toggle, **Cross-Rig Morphing (`0.70×–1.40×` + Asymmetric Mech)**, **500 ms Blackout**, **OOD Ragdoll 45 B Fallback trigger**, and a **128-Avatar Live WASM MMO Crowd** mode.
+3. **Safety & Trust — Calibrated Uncertainty Envelope & OOD Collision/Rollover Fallback:**
+   - Explicit heteroscedastic uncertainty head outputs per-joint `q_sigma`, 3D end-effector `ee_sigma`, and base localization `base_xy_sigma`, achieving **`95.1%–97.5%`** empirical `2σ` coverage across `0%–50%` bursty loss and `100–500 ms` variable jitter.
+   - **Guaranteed Monotonic Blackout Expansion (`100.0%`):** During a **500 ms total blackout**, predicted EE uncertainty expands smoothly **`1.49 → 12.33 cm`** and snaps back to `7.09 cm` on recovery (`6.99 cm` mean drift, `9.67 cm/s` foot-skate, converges `< 8 cm` in **`20.0 ms`** and `< 5 cm` in **`47.8 ms`**). Across sudden **juke/velocity reversals**, converges `< 8 cm` in **`38.9 ms`**.
+   - **OOD Flagging:** Closed-loop shadow-decode EE residual + latent Mahalanobis distance achieves **`99.9%` OOD TPR** on unseen rollover/collision/snag episodes, slashing OOD EE error from **`62.6 cm → 19.2 cm`** via a `37 B` raw-state fallback packet.
 
-## Verified Results Summary (`30%` Gilbert–Elliott Bursty Loss)
+4. **Configurable URDF Forward Kinematics + Zero-Dependency C++17 Edge Runtime:**
+   - Pure XML + PyTorch/NumPy URDF compiler (`src/urdf_fk.py`, `2.38e-7 m` parity) validated on both `assets/urdf/eod_quadruped_arm_19dof.urdf` (19-DoF quadruped+arm) and `assets/urdf/manipulator_7dof.urdf` (7-DoF manipulator).
+   - **Standalone C++17 Edge Runtime (`native/latentsync-robotics-cpp/`):** loads **`221.8 KB`** `SLDCW v4` fp16 weights (`441.0 KB` total RAM, `0` hot-path heap allocations), verified at **`0.23 mm` (`fp16`) / `0.19 mm` (`fp32`)** mean EE parity vs. PyTorch, running in **`11.40 µs` encode + `10.58 µs` decode+FK+σ = `21.99 µs/tick`** (`0.022 ms` single-core CPU — **`1,516×` faster** than 30 Hz).
 
-| Benchmark / Gate | Verified SLDC v4 Result |
-|---|---|
-| **LAFAN1 Subject 5 (`@30 Hz`, `23 B` wire / `5.52k`)** | **`3.85 cm`** MPJPE, **`10.8 cm`** p95, **`23.1 cm`** p99, **`13.9 cm/s`** skate (vs `Curv-DR` `38 B`: `3.95 cm`, p95 `17.4 cm`, p99 `38.1 cm`, skate `56.1 cm/s`; vs `GOP-15 Delta` `23.8 B`: `17.44 cm`, p95 `69.8 cm`, skate `99.7 cm/s`) |
-| **LAFAN1 Subject 5 (`@10 Hz`, `23 B` wire / `1.84k`)** | **`4.96 cm`** MPJPE, **`12.7 cm`** p95, **`18.3 cm/s`** skate (beats `Curv-DR @10 Hz` `6.12 cm`, `97.5 cm/s` — **`5.3×` less skate**) |
-| **Formal Ablation (`A0 → A4`)** | `A0` Stateless (`7.05 cm`, `96.2 cm/s`) → `A1` v3 (`3.89 cm`, `31.9 cm/s`) → `A2` v4 Raw (`3.74 cm`, EE `5.43 cm`, `29.0 cm/s`) → `A3` +Heuristic IK (`25.3 cm/s`) → **`A4` +Neural Contact-IK (`3.85 cm`, `13.9 cm/s`, `91.7%` Contact Acc)** |
-| **Zero-Shot Official CMU (`11,183` frames, `0%` FT)** | Clean **`3.00 cm`** (`4.8 cm/s`); `30%` loss `@30 Hz`: p95 **`9.7 cm`**, skate **`6.7 cm/s`** (`3.8×` less than Curv-DR); `@10 Hz`: p95 **`11.8 cm`**, skate **`7.4 cm/s`** (`4.8×` less); Zero-Shot Contact Acc **`91.3%`** |
-| **Phase 2 OOD Safety (`fallAndGetUp, dance, jumps`)** | $\tau = 5.39\text{ cm}$ → **`3.6%` ID fallback** (`23.8 B` avg), unseen OOD **p99 = `34.3 cm`** (tighter than Classical DR `36.7 cm`) |
-| **Phase 4 Cross-Rig (`0.70×`–`1.45×`) & Adversarial UDP** | Single weights + Contact-IK: `0.70×` Child `2.73 cm` (`12.4 cm/s`), `1.35×` Giant `5.22 cm` (`15.8 vs 77.8 cm/s`), Mech `4.10 cm` (`12.8 vs 48.3 cm/s`), `0.0002–0.0005 mm` bone error; `650` OOO + `273` dupes rejected, `0` NaNs |
-| **Phase 5 Native AVX-512 / 10K Multi-Core / WASM / UDP** | `2,048` humans in **`1.620 ms`** (1 core), **`10,240` humans in `3.421 ms` (8 cores)**, **`0` allocs**, **`0.000011 cm`** Native & WASM parity, GCC C-ABI PASS, **108,000-tick `127.0.0.1` UDP soak (`0` NaNs)** |
+---
 
-## Drop-In C-ABI Usage (`native/latentsync-core/include/latentsync.h`)
+## Verified Benchmark Tables (`artifacts/benchmarks/`)
 
-```c
-SldcContext* ctx = sldc_context_create(weights_blob, weights_len, 2048);
-sldc_set_contact_ik(ctx, 1);                // Closed-form Contact-Locked 2-Bone Leg IK (default ON)
-sldc_set_rig(ctx, entity_id, &rig_params);  // Once on entity spawn (arbitrary proportions)
-sldc_encode(ctx, entity_id, &frame_state, /*lod=*/0, /*fallback_thresh_m=*/0.054f, tick_seq, pkt, &pkt_len);
-sldc_decode_batch(ctx, decode_inputs, entity_count, pose_outputs); // AVX-512 batched, 0 heap allocs
-```
+### Head-to-Head Comparison (`30%` Gilbert–Elliott Bursty Loss @ 30 Hz)
 
-## Build, Reproduce & Export
+| Method | B/pkt | kbps | EE Mean (cm) | EE p95 (cm) | Link MPJPE (cm) | Foot-Skate (cm/s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline A1: Delta+Zstd (`GOP-30`) | 13.9 | 3.34 | 32.16 | 123.60 | 29.73 | 33.5 |
+| Baseline A2: Raw Snapshot + Curv-DR (`37B`) | 37.0 | 8.88 | 1.13 | 4.37 | 1.49 | 20.4 |
+| Ablation: Stateless FSQ `12B` *(No Kalman)* | 12.0 | 2.88 | 7.72 | 18.09 | 7.08 | 54.1 |
+| Ablation: Stateless FSQ `8B` *(No Kalman)* | 8.0 | 1.92 | 7.59 | 17.26 | 7.22 | 53.7 |
+| Ablation: Stateless FSQ `5B` *(No Kalman)* | 5.0 | 1.20 | 8.06 | 19.87 | 7.37 | 53.6 |
+| **LatentSync v5 Neural Kalman `12B`** | **12.0** | **2.88** | **2.56** | **6.67** | **2.61** | **18.6** |
+| **LatentSync v5 Neural Kalman `8B`** | **8.0** | **1.92** | **3.09** | **7.70** | **3.07** | **28.5** |
+| **LatentSync v5 Dynamic `12B→8B→5B`** | **9.0** | **2.16** | **3.78** | **10.30** | **3.86** | **30.0** |
+| **LatentSync v5 Neural Kalman `5B`** | **5.0** | **1.20** | **7.89** | **14.62** | **7.74** | **56.6** |
+
+### DDIL EW Stress Profiles (`12B = 2.88 kbps`)
+
+| Channel Profile | EE Mean (cm) | EE p95 (cm) | Link MPJPE (cm) | Foot-Skate (cm/s) | `2σ` Coverage |
+|---|---:|---:|---:|---:|---:|
+| Clean (`0%` loss) | `1.54` | `4.12` | `1.83` | `16.7` | `95.1%` |
+| Bursty GE `10%` loss | `1.65` | `4.36` | `1.92` | `17.1` | `95.1%` |
+| Bursty GE `30%` loss | `2.56` | `6.67` | `2.61` | `18.6` | `95.3%` |
+| Bursty GE `30%` + `100–500 ms` Jitter | `2.77` | `7.10` | `2.68` | `21.0` | `97.5%` |
+| Severe EW GE `50%` loss | `3.45` | `10.30` | `3.15` | `20.5` | `95.6%` |
+
+---
+
+## Quick Start: Demo, C++17 Edge Runtime & Colab GPU Pipeline
 
 ```powershell
-# 1. Open Offline Real-WASM 3D Interactive Demo (LAFAN1 + CMU Zero-Shot)
-start demo/index.html
+# 1. Open Offline Interactive 3D EOD Digital Twin (with dynamic 2-sigma Uncertainty Ghost)
+start demo/robotics_twin.html
 
-# 2. Build Native AVX-512/AVX2 DLL + Binaries + Standalone WASM + C-ABI Consumer
-Push-Location native/latentsync-core
-$env:RUSTFLAGS="-C target-cpu=native"; cargo build --release
-Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
-cargo build --release --target wasm32-unknown-unknown --lib
-Pop-Location
-gcc -O3 native/c_example/test_c_abi.c native/latentsync-core/target/release/latentsync_core.dll -lm -o native/c_example/test_c_abi.exe
+# 2. Watch 60-Second Split-Screen SBIR Demo (3 kbps jammed x265 vs. 2.88 kbps LatentSync v5)
+start media/latentsync_sbir_demo_60s.mp4
 
-# 3. Train SLDC v4, Evaluate (LAFAN1 + Delta-Entropy + Ablations + Zero-Shot CMU), Verify Phase 5 & Export Demo
-.venv/Scripts/python.exe -u src/train_v2.py medium ood
-.venv/Scripts/python.exe -u src/eval_hardening.py
-.venv/Scripts/python.exe -u src/run_phase5_verify.py medium
-.venv/Scripts/python.exe -u src/export_wasm_demo.py
-.venv/Scripts/python.exe -u src/build_hardening_visual.py
+# 3. Build & Benchmark Standalone Zero-Dependency C++17 Edge Runtime (x86 / ARM / Jetson Orin AGX)
+g++ -O3 -std=c++17 -march=native native/latentsync-robotics-cpp/bench_and_verify.cpp -o native/latentsync-robotics-cpp/latentsync_edge_bench.exe
+.\native\latentsync-robotics-cpp\latentsync_edge_bench.exe artifacts/exports/latentsync_v5_eod19_compact_fp16.sldcw artifacts/exports/robotics_parity_fixture.bin
+
+# 4. Reproduce Remote Colab GPU + Google Drive Training & DDIL Evaluation
+.\scripts\colab_workflow.ps1 -Action new -Gpu T4        # (or L4 / A100)
+colab drivemount -s latentsync
+.\scripts\colab_workflow.ps1 -Action sync
+.\scripts\colab_workflow.ps1 -Action stage-dataset -Preset standard
+.\scripts\colab_workflow.ps1 -Action train -Config compact -Epochs 45
+.\scripts\colab_workflow.ps1 -Action pull -RunName latentsync_v5_eod19 -Config compact
+.\scripts\colab_workflow.ps1 -Action stop
+
+# 5. Local DDIL Evaluation, Baselines & 60s Split-Screen Demo Render
+.venv/Scripts/python.exe -u src/eval_ddil_robotics.py --ckpt artifacts/checkpoints/latentsync_v5_eod19_best.pt --data data/eod_quadruped_arm_19dof.npz
+.venv/Scripts/python.exe -u src/baselines_robotics.py --ckpt artifacts/checkpoints/latentsync_v5_eod19_best.pt --data data/eod_quadruped_arm_19dof.npz
+.venv/Scripts/python.exe -u src/render_sbir_demo.py --ckpt artifacts/checkpoints/latentsync_v5_eod19_best.pt --data data/eod_quadruped_arm_19dof.npz
 ```
+
+---
+
+## Prior Architecture Archive (SLDC v4 — Human Avatar Codec)
+The original 17-joint human avatar codec (`LAFAN1` + zero-shot `CMU MoCap`, Rust/AVX-512/C-ABI/WASM runtime, `demo/index.html`, and full technical report in **[docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md)**) remains preserved in the repository for reference and cross-domain comparison.

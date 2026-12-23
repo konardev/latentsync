@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot name="manipulator_7dof">
+  <!-- Secondary 7-DoF + Gripper (8-DoF) fixed-base manipulator URDF for morphology-generalization tests. -->
+  <link name="base_link"/>
+  <link name="link1"/>
+  <joint name="j1" type="revolute">
+    <parent link="base_link"/><child link="link1"/>
+    <origin xyz="0 0 0.15" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.9" upper="2.9" effort="80" velocity="2.5"/>
+  </joint>
+  <link name="link2"/>
+  <joint name="j2" type="revolute">
+    <parent link="link1"/><child link="link2"/>
+    <origin xyz="0 0 0.18" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.76" upper="1.76" effort="80" velocity="2.5"/>
+  </joint>
+  <link name="link3"/>
+  <joint name="j3" type="revolute">
+    <parent link="link2"/><child link="link3"/>
+    <origin xyz="0 0 0.32" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.9" upper="2.9" effort="60" velocity="2.5"/>
+  </joint>
+  <link name="link4"/>
+  <joint name="j4" type="revolute">
+    <parent link="link3"/><child link="link4"/>
+    <origin xyz="0.08 0 0.0" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-3.0" upper="0.1" effort="60" velocity="2.5"/>
+  </joint>
+  <link name="link5"/>
+  <joint name="j5" type="revolute">
+    <parent link="link4"/><child link="link5"/>
+    <origin xyz="-0.08 0 0.38" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.9" upper="2.9" effort="20" velocity="3.0"/>
+  </joint>
+  <link name="link6"/>
+  <joint name="j6" type="revolute">
+    <parent link="link5"/><child link="link6"/>
+    <origin xyz="0 0 0.0" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-0.02" upper="3.75" effort="20" velocity="3.0"/>
+  </joint>
+  <link name="link7"/>
+  <joint name="j7" type="revolute">
+    <parent link="link6"/><child link="link7"/>
+    <origin xyz="0.09 0 0.0" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-2.9" upper="2.9" effort="15" velocity="3.0"/>
+  </joint>
+  <link name="ee_tool_tip"/>
+  <joint name="ee_fixed" type="fixed">
+    <parent link="link7"/><child link="ee_tool_tip"/>
+    <origin xyz="0 0 0.11" rpy="0 0 0"/>
+  </joint>
+  <link name="gripper_jaw_link"/>
+  <joint name="gripper_jaw_joint" type="prismatic">
+    <parent link="link7"/><child link="gripper_jaw_link"/>
+    <origin xyz="0 0 0.06" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.08" effort="20" velocity="0.4"/>
+  </joint>
+</robot>

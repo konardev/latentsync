@@ -1,0 +1,9 @@
+method,avg_bytes,kbps,ee_mean_cm,ee_p95_cm,link_mpjpe_cm,foot_skate_cms
+Baseline A1: Delta+Zstd (GOP-30),13.92,3.34,32.162,123.598,29.728,33.48
+Baseline A2: Raw Snapshot + Curv-DR (37B),37.0,8.88,1.129,4.368,1.486,20.35
+Ablation: Stateless FSQ 12B (No Kalman),12.0,2.88,7.722,18.087,7.077,54.15
+Ablation: Stateless FSQ 8B (No Kalman),8.0,1.92,7.59,17.264,7.219,53.7
+Ablation: Stateless FSQ 5B (No Kalman),5.0,1.2,8.061,19.871,7.373,53.57
+LatentSync v5 Neural Kalman 12B,12.0,2.88,2.56,6.668,2.611,18.61
+LatentSync v5 Neural Kalman 8B,8.0,1.92,3.086,7.7,3.07,28.49
+LatentSync v5 Neural Kalman 5B,5.0,1.2,7.892,14.625,7.739,56.6
